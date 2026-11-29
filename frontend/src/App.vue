@@ -28,7 +28,17 @@ const visibleIssues=computed(()=>current.value?.report.issues.filter(i=>filter.v
 const selectedIssue=computed<Issue|null>(()=>visibleIssues.value.find(i=>i.id===selectedIssueId.value)||visibleIssues.value[0]||null)
 const riskLabel=(x:string)=>x==='high'?'高风险':x==='medium'?'中风险':'低风险'
 const issueTypes=computed(()=>Object.entries(typeNames).filter(([key])=>current.value?.report.issues.some(i=>i.type===key)))
-async function request(path:string,options:RequestInit={}){const res=await fetch(API+path,options);const data=await res.json().catch(()=>({error:'服务器返回无效内容'}));if(!res.ok){const err:any=new Error(data.error||'请求失败');err.code=data.code;err.status=res.status;err.actions=data.actions;throw err}return data}
+async function request(path:string,options:RequestInit={}){
+  let res:Response
+  try{
+    res=await fetch(API+path,options)
+  }catch{
+    throw new Error('无法连接后端服务：请确认后端已启动（端口 8080），稍等几秒后重试；如果后端窗口报错，请把报错发给测试组织者。')
+  }
+  const data=await res.json().catch(()=>({error:'服务器返回无效内容'}))
+  if(!res.ok){const err:any=new Error(data.error||'请求失败');err.code=data.code;err.status=res.status;err.actions=data.actions;throw err}
+  return data
+}
 const documentSource=ref<DocumentSource|null>(null); const exporting=ref('')
 async function upload(file:any){
   if(uploading.value)return

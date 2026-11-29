@@ -62,3 +62,6 @@ frontend/vite.config.js
 /实验文档/TEST4/实验四报告_3.4-3.6修订版.docx
 /实验文档/TEST5/*-实验报告*.docx
 /实验文档/TEST5/*-RAG版报告.docx
+# 本机分发的测试包（含密钥与大文件，不入库）
+测试/
+AI需求审查器-测试包.zip

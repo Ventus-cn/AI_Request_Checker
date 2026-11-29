@@ -21,3 +21,44 @@ backend/logs/
 # 错误提交的编译产物
 frontend/src/*.js
 frontend/vite.config.js
+/frontend/src/components/AcceptanceResult.vue.js
+
+# ===== 仓库整理后仅保留在本机的文件（不参与版本管理） =====
+# 编辑器配置
+/.vscode/
+
+# docx 渲染校对用的导出图片
+/docx_render_check/
+
+# 根目录一次性报告处理脚本与临时产物
+/build_*.py
+/dump_report.py
+/finalize_*.py
+/fix_*.py
+/insert_*.py
+/rewrite_*.py
+/update_*.py
+/report_dump.txt
+/w2.txt
+/ui-home.png
+/.dsh-tracked.txt
+
+# 重复的英文启动脚本（统一使用 启动项目.bat / 启动项目.ps1 / 停止项目.ps1）
+/start-project.ps1
+/stop-project.ps1
+
+# 实验文档中的草稿版本与报告生成脚本
+/实验文档/*/build_report.py
+/实验文档/TEST2/_build_report.py
+/实验文档/TEST2/实验2报告_第3-4部分草稿.md
+/实验文档/TEST2/实验2报告_待补材料清单.md
+/实验文档/TEST2/*报告初版*.docx
+/实验文档/TEST2/*-初始.pdf
+/实验文档/TEST3/*过渡稿*.docx
+/实验文档/TEST3/*副本.docx
+/实验文档/TEST3/原型图/
+/实验文档/TEST4/可运行初版/
+/实验文档/TEST4/实验四报告.docx
+/实验文档/TEST4/实验四报告_3.4-3.6修订版.docx
+/实验文档/TEST5/*-实验报告*.docx
+/实验文档/TEST5/*-RAG版报告.docx

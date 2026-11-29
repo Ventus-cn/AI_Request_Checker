@@ -6,6 +6,11 @@
 
 - `frontend/`：Vue 3 + Vite + TypeScript + Element Plus 前端
 - `backend/`：Spring Boot 3 + Java 17 REST 后端，负责文档解析、AI 调用和 H2 历史记录
+- `需求文档/`：需求规格书与软件设计说明书
+- `测试样例/`：6 份需求文档样例，用于演示与实验验证
+- `实验文档/`：实验2～实验8 的最终报告（docx / pdf）、运行说明、截图与运行日志
+- `experiments/`：实验7、8 的评测脚本、测试集与原始结果
+- `启动项目.bat`、`启动项目.ps1`、`停止项目.ps1`：Windows 一键启动与停止脚本
 
 ## 环境要求
 

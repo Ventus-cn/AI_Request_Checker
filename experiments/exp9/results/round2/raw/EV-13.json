@@ -1,0 +1,181 @@
+{
+  "request": {
+    "text": "开发一套采购管理系统。采购员可以创建采购申请，填写物料名称、数量、预算和期望到货日期；提交后由部门经理审批，审批通过生成采购订单。供应商信息由管理员维护，包括名称、联系人和银行账号。采购订单金额超过 5 万元时，需要财务总监二次审批。所有操作记录保存 3 年，采购员可以按时间、供应商和状态筛选订单。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206215345-3622",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:53:45",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206215345-3622",
+  "finalView": {
+    "taskId": "AC20261206215345-3622",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 2,
+    "durationMs": 61514,
+    "promptTokens": 3106,
+    "completionTokens": 2748,
+    "createdAt": "2026-12-06 21:53:45",
+    "startedAt": "2026-12-06 21:53:45",
+    "finishedAt": "2026-12-06 21:54:46",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "normal",
+      "summary": "需求明确包含角色、核心操作、关键数值约束（5万元、3年）、筛选维度及多级审批逻辑，具备生成可验证验收标准的充分要素。",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "title": "采购员可创建并提交采购申请",
+          "given": "采购员已登录系统，且具有创建采购申请权限",
+          "when": "采购员填写物料名称、数量、预算和期望到货日期，并点击提交",
+          "then": "系统保存该采购申请，状态为'待部门经理审批'，并生成唯一申请编号",
+          "sourceQuote": "采购员可以创建采购申请，填写物料名称、数量、预算和期望到货日期；提交后由部门经理审批",
+          "priority": "must"
+        },
+        {
+          "id": "AC-2",
+          "title": "部门经理审批通过后生成采购订单",
+          "given": "采购申请处于'待部门经理审批'状态，且部门经理已登录并拥有审批权限",
+          "when": "部门经理点击'批准'按钮",
+          "then": "系统将申请状态更新为'已批准'，并自动生成对应采购订单，含订单编号、申请信息及当前时间戳",
+          "sourceQuote": "提交后由部门经理审批，审批通过生成采购订单",
+          "priority": "must"
+        },
+        {
+          "id": "AC-3",
+          "title": "采购订单金额超过5万元时触发财务总监二次审批",
+          "given": "采购订单金额为50001元，且已由部门经理审批通过",
+          "when": "系统完成部门经理审批流程",
+          "then": "该订单状态变为'待财务总监审批'，不可进入后续执行环节",
+          "sourceQuote": "采购订单金额超过 5 万元时，需要财务总监二次审批",
+          "priority": "must"
+        },
+        {
+          "id": "AC-4",
+          "title": "所有操作记录保存3年",
+          "given": "系统中已发生采购申请提交、部门经理审批、财务总监审批、供应商新增等至少5类操作",
+          "when": "当前时间为操作发生后第36个月零1天",
+          "then": "数据库中仍可查询到该时间点前36个月内发生的全部操作记录；早于36个月的操作记录不可被查询或返回空结果",
+          "sourceQuote": "所有操作记录保存 3 年",
+          "priority": "must"
+        },
+        {
+          "id": "AC-5",
+          "title": "采购员可按时间、供应商和状态筛选订单",
+          "given": "系统中存在至少3条不同时间、供应商和状态的采购订单",
+          "when": "采购员在订单列表页选择起止时间范围、指定供应商名称及'已批准'状态并点击搜索",
+          "then": "页面仅显示匹配该三条件的订单，结果列表包含订单编号、物料名称、金额、供应商名称、状态和创建时间",
+          "sourceQuote": "采购员可以按时间、供应商和状态筛选订单",
+          "priority": "must"
+        }
+      ],
+      "testSamples": [
+        {
+          "id": "TS-1",
+          "kind": "normal",
+          "input": "采购员提交申请：物料名称='螺丝M6×20'，数量=1000，预算=48000元，期望到货日期=2025-06-15",
+          "expected": "系统生成采购申请，状态为'待部门经理审批'，不触发财务总监审批流程",
+          "sourceQuote": "采购订单金额超过 5 万元时，需要财务总监二次审批"
+        },
+        {
+          "id": "TS-2",
+          "kind": "boundary",
+          "input": "采购员提交申请：物料名称='工业传感器'，数量=1，预算=50000.00元，期望到货日期=2025-07-01",
+          "expected": "系统生成采购申请，状态为'待部门经理审批'；部门经理审批通过后，订单状态为'已批准'，不进入财务总监审批环节",
+          "sourceQuote": "采购订单金额超过 5 万元时，需要财务总监二次审批"
+        },
+        {
+          "id": "TS-3",
+          "kind": "exception",
+          "input": "管理员尝试新增供应商：名称为空，联系人='张伟'，银行账号='6228480012345678901'",
+          "expected": "系统拒绝保存，页面提示具体原因并拒绝提交",
+          "sourceQuote": "供应商信息由管理员维护，包括名称、联系人和银行账号"
+        },
+        {
+          "id": "TS-4",
+          "kind": "boundary",
+          "input": "系统执行日志清理任务，当前时间为2025-05-20，最早一条操作记录时间为2022-05-20 10:00:00",
+          "expected": "该操作记录仍存在于数据库中；若其时间为2022-05-19 23:59:59，则不可被查询",
+          "sourceQuote": "所有操作记录保存 3 年"
+        }
+      ],
+      "openQuestions": [
+        "原文未说明‘所有操作记录’是否包含只读操作（如查看订单、筛选、导出），需确认审计覆盖的操作类型范围。",
+        "原文未定义‘保存3年’的时间基准：是以操作发生时间戳为起点计算36个月？还是按自然年度归档？二者存在最多11天差异，需明确。",
+        "原文存在隐含冲突：采购订单由审批通过生成，但审批主体（部门经理/财务总监）未定义其与供应商的绑定关系；而筛选条件含‘供应商’，但采购申请阶段未要求选择供应商——导致‘按供应商筛选订单’缺乏数据来源依据，构成逻辑冲突。"
+      ],
+      "limits": [
+        "验收标准未覆盖审批驳回、撤回申请、订单作废等异常流程，因原文未描述。",
+        "未定义操作记录的具体字段内容（如是否含操作人IP、终端标识、原始请求参数），仅保证存在性与保留时长。",
+        "测试样例TS-3中‘提示具体原因’为原文直接引用，故expected未编造文案，符合规则。"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 61892
+}

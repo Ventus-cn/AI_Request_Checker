@@ -1,0 +1,105 @@
+{
+  "request": {
+    "text": "用户可以上传文件然后得到结果。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206215213-43a5",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:52:13",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206215213-43a5",
+  "finalView": {
+    "taskId": "AC20261206215213-43a5",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 5111,
+    "promptTokens": 752,
+    "completionTokens": 212,
+    "createdAt": "2026-12-06 21:52:13",
+    "startedAt": "2026-12-06 21:52:13",
+    "finishedAt": "2026-12-06 21:52:18",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "insufficient",
+      "summary": "需求原文过于简略，缺少角色定义、文件类型/大小限制、上传方式、结果形式、成功/失败反馈机制等关键可验证要素，无法生成可执行的验收标准",
+      "acceptanceCriteria": [],
+      "testSamples": [],
+      "openQuestions": [
+        "上传操作由哪类用户执行？是否需登录或具备特定权限？",
+        "支持哪些文件格式和最大允许大小？是否有明确的格式或尺寸约束？",
+        "‘得到结果’具体指什么？是页面内展示文本、下载新文件、还是调用回调接口？结果内容是否结构化？",
+        "上传失败时系统如何响应？是否提示具体原因（如格式不支持、超限、网络错误）？"
+      ],
+      "limits": [
+        "未覆盖任何具体输入输出格式、状态反馈文案、性能要求、安全校验（如病毒扫描、内容过滤）等细节"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 6106
+}

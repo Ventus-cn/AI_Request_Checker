@@ -1,0 +1,174 @@
+{
+  "request": {
+    "text": "系统应提供用户登录功能。用户在登录页输入用户名和密码，点击“登录”后，系统在 2 秒内返回结果。用户名或密码错误时，页面提示“用户名或密码错误”，连续失败 5 次后锁定账号 10 分钟。管理员登录后可以查看全部审查档案，普通用户只能查看自己创建的档案。登录状态保持 30 分钟，超时后需要重新登录。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206220009-4771",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 22:00:09",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206220009-4771",
+  "finalView": {
+    "taskId": "AC20261206220009-4771",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 27730,
+    "promptTokens": 840,
+    "completionTokens": 1242,
+    "createdAt": "2026-12-06 22:00:09",
+    "startedAt": "2026-12-06 22:00:09",
+    "finishedAt": "2026-12-06 22:00:37",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "normal",
+      "summary": "需求明确描述了登录功能的核心行为，包括输入验证、响应时效、错误提示、账号锁定策略、角色权限隔离及会话超时机制，具备可验证性。",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "title": "正常登录成功并维持会话",
+          "given": "用户已注册且用户名密码正确，当前无有效登录会话",
+          "when": "在登录页输入正确的用户名和密码，点击“登录”按钮",
+          "then": "系统在2秒内跳转至用户主页，页面显示用户身份标识，且后续30分钟内访问受保护资源无需重新认证",
+          "sourceQuote": "系统应提供用户登录功能。用户在登录页输入用户名和密码，点击“登录”后，系统在 2 秒内返回结果。",
+          "priority": "must"
+        },
+        {
+          "id": "AC-2",
+          "title": "用户名或密码错误时给出明确提示",
+          "given": "用户已进入登录页，且系统中存在该用户名但密码不匹配（或用户名不存在）",
+          "when": "输入错误的用户名或密码，点击“登录”按钮",
+          "then": "系统在2秒内在登录页显示提示文字“用户名或密码错误”，且不跳转、不清空输入框",
+          "sourceQuote": "用户名或密码错误时，页面提示“用户名或密码错误”",
+          "priority": "must"
+        },
+        {
+          "id": "AC-3",
+          "title": "连续5次失败触发账号锁定",
+          "given": "同一用户名在未解锁状态下已发生4次登录失败（含本次会话或跨会话累计）",
+          "when": "第5次输入错误凭据并点击“登录”按钮",
+          "then": "系统在2秒内返回“用户名或密码错误”提示，并记录账号锁定状态，后续10分钟内所有该用户名的登录请求均立即返回相同错误提示且不增加失败计数",
+          "sourceQuote": "连续失败 5 次后锁定账号 10 分钟。",
+          "priority": "must"
+        },
+        {
+          "id": "AC-4",
+          "title": "角色权限差异化档案可见性",
+          "given": "用户已成功登录，且系统中存在至少一份由其他用户创建的审查档案",
+          "when": "管理员用户访问审查档案列表页；普通用户访问同一页面",
+          "then": "管理员页面完整列出全部审查档案；普通用户页面仅列出其本人创建的审查档案，不显示他人档案条目",
+          "sourceQuote": "管理员登录后可以查看全部审查档案，普通用户只能查看自己创建的档案。",
+          "priority": "must"
+        },
+        {
+          "id": "AC-5",
+          "title": "登录状态30分钟超时后强制登出",
+          "given": "用户已成功登录，且最近一次交互距今已达29分59秒，期间无任何服务端交互",
+          "when": "用户在第30分钟整发起任意受保护资源请求（如刷新档案列表页）",
+          "then": "系统拒绝访问，重定向至登录页，并清空本地会话凭证（如Cookie或Token）",
+          "sourceQuote": "登录状态保持 30 分钟，超时后需要重新登录。",
+          "priority": "must"
+        }
+      ],
+      "testSamples": [
+        {
+          "id": "TS-1",
+          "kind": "normal",
+          "input": "用户名='admin'，密码='P@ssw0rd'，首次登录",
+          "expected": "2秒内跳转至主页，顶部显示'欢迎，admin'，审查档案列表包含全部档案",
+          "sourceQuote": "管理员登录后可以查看全部审查档案，普通用户只能查看自己创建的档案。"
+        },
+        {
+          "id": "TS-2",
+          "kind": "boundary",
+          "input": "同一用户名连续5次输入错误密码（第5次为最后一次）",
+          "expected": "第5次提交后立即显示'用户名或密码错误'，随后10分钟内同用户名任意密码均返回相同提示且不变化",
+          "sourceQuote": "连续失败 5 次后锁定账号 10 分钟。"
+        },
+        {
+          "id": "TS-3",
+          "kind": "exception",
+          "input": "用户名='user1'，密码为空，点击登录",
+          "expected": "2秒内显示'用户名或密码错误'，不跳转，输入框保留空值",
+          "sourceQuote": "用户名或密码错误时，页面提示“用户名或密码错误”"
+        }
+      ],
+      "openQuestions": [
+        "‘登录页’是否特指唯一URL路径（如/login）？是否存在多入口（如SSO回调页）需统一遵循此标准？",
+        "‘审查档案’的数据结构与存储范围是否已定义？例如：是否包含草稿、已删除但软保留的档案？",
+        "账号锁定的10分钟计时起点是第5次失败完成时刻，还是从首次失败开始累计？原文未明确计时逻辑。"
+      ],
+      "limits": [
+        "未覆盖密码强度要求、大小写敏感性、特殊字符处理等认证细节",
+        "未定义‘管理员’与‘普通用户’的角色判定方式（如通过数据库字段、JWT声明或外部鉴权服务）",
+        "未说明登录失败计数是否按IP、设备、浏览器指纹或纯用户名维度隔离"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 28359
+}

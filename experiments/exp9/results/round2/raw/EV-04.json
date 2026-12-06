@@ -1,0 +1,170 @@
+{
+  "request": {
+    "text": "在审查结果页，用户可以在追问输入框输入不超过 200 字的问题，点击“发送”后系统结合当前审查档案回答。回答应引用档案中的问题编号。追问超过 10 秒未返回时，页面提示“回答超时，请重试”，并允许重新发送。追问内容为空时，“发送”按钮不可用。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206215118-6cce",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:51:18",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206215118-6cce",
+  "finalView": {
+    "taskId": "AC20261206215118-6cce",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 2,
+    "durationMs": 49558,
+    "promptTokens": 2832,
+    "completionTokens": 2220,
+    "createdAt": "2026-12-06 21:51:18",
+    "startedAt": "2026-12-06 21:51:18",
+    "finishedAt": "2026-12-06 21:52:07",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "normal",
+      "summary": "需求明确包含角色（用户）、输入约束（不超过200字、非空）、输出要求（引用问题编号）、超时阈值（10秒）、异常反馈文案（‘回答超时，请重试’）及交互状态（按钮可用性），所有关键数值和行为均可验证。",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "title": "追问输入框支持最多200字输入",
+          "given": "用户位于审查结果页，追问输入框为空且可编辑",
+          "when": "用户连续输入200个汉字（不含空格、换行等不可见字符）",
+          "then": "输入框成功接收全部200字，光标可定位至末尾，且‘发送’按钮变为可用状态",
+          "sourceQuote": "用户可以在追问输入框输入不超过 200 字的问题",
+          "priority": "must"
+        },
+        {
+          "id": "AC-2",
+          "title": "追问输入框拒绝超过200字的输入",
+          "given": "用户已在追问输入框中输入200个汉字",
+          "when": "用户尝试输入第201个汉字",
+          "then": "输入框不接受该字符，内容保持为200字，光标位置不变，‘发送’按钮仍为可用状态（因前200字有效）但无法因超限而激活新提交",
+          "sourceQuote": "用户可以在追问输入框输入不超过 200 字的问题",
+          "priority": "must"
+        },
+        {
+          "id": "AC-3",
+          "title": "空追问时发送按钮禁用",
+          "given": "用户位于审查结果页，追问输入框为空（零字符）",
+          "when": "用户未进行任何输入操作，或清空已有内容至空字符串",
+          "then": "‘发送’按钮处于禁用（disabled）状态，点击无响应，不触发网络请求",
+          "sourceQuote": "追问内容为空时，“发送”按钮不可用。",
+          "priority": "must"
+        },
+        {
+          "id": "AC-4",
+          "title": "系统回答必须引用档案中的问题编号",
+          "given": "用户提交了非空追问，且系统在10秒内返回成功响应",
+          "when": "系统返回回答文本",
+          "then": "回答文本中至少出现一次符合‘问题#X’格式的子串（X为阿拉伯数字），且该编号在当前审查档案的问题列表中真实存在",
+          "sourceQuote": "系统结合当前审查档案回答。回答应引用档案中的问题编号。",
+          "priority": "must"
+        },
+        {
+          "id": "AC-5",
+          "title": "追问超时后显示指定提示并恢复发送能力",
+          "given": "用户已点击‘发送’提交追问，且后端未在10秒内返回响应",
+          "when": "自点击时刻起经过10秒，仍未收到有效响应",
+          "then": "页面显示文字‘回答超时，请重试’，且‘发送’按钮由禁用转为可用状态，允许用户再次提交",
+          "sourceQuote": "追问超过 10 秒未返回时，页面提示“回答超时，请重试”，并允许重新发送。",
+          "priority": "must"
+        }
+      ],
+      "testSamples": [
+        {
+          "id": "TS-1",
+          "kind": "normal",
+          "input": "追问输入框内容为'问题#2的依据是什么？'（共10个汉字），点击发送按钮",
+          "expected": "系统在10秒内返回回答，且回答中包含‘问题#2’字样",
+          "sourceQuote": "系统结合当前审查档案回答。回答应引用档案中的问题编号。"
+        },
+        {
+          "id": "TS-2",
+          "kind": "boundary",
+          "input": "追问输入框内容为200个汉字（经UTF-8字节计数确认为200字符），点击发送按钮",
+          "expected": "请求正常发出，‘发送’按钮置灰（提交中），无截断或报错",
+          "sourceQuote": "用户可以在追问输入框输入不超过 200 字的问题"
+        },
+        {
+          "id": "TS-3",
+          "kind": "exception",
+          "input": "追问输入框为空，点击发送按钮",
+          "expected": "按钮无响应，不发起网络请求，界面无变化",
+          "sourceQuote": "追问内容为空时，“发送”按钮不可用。"
+        }
+      ],
+      "openQuestions": [],
+      "limits": [
+        "未定义‘字’的计量方式（如是否按Unicode字符、UTF-16码元或中文字符计数），实际实现需与前端输入控件的length属性一致",
+        "未说明多字节字符（如emoji）是否计入200字限制，测试样例仅覆盖汉字场景",
+        "未规定‘问题编号’是否允许变体格式（如‘Q3’‘第5题’），验收标准严格限定为‘问题#X’格式以匹配原文‘问题编号’的典型指代"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 49897
+}

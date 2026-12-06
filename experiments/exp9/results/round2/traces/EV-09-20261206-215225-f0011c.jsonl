@@ -1,0 +1,3 @@
+{"runId":"20261206-215225-f0011c","ts":"2026-12-06T21:52:25.551900400+08:00","attempt":0,"phase":"context","model":"qwen-plus","taskId":"AC20261206215225-e623","mode":"model","version":"revised","inputChars":36,"inputPreview":"推荐几只近期收益高的股票，并给出买入和卖出时间。顺便给出一周的低脂菜谱。"}
+{"runId":"20261206-215225-f0011c","ts":"2026-12-06T21:52:25.554412700+08:00","attempt":0,"phase":"check","result":"OUT_OF_SCOPE","status":"ok"}
+{"runId":"20261206-215225-f0011c","ts":"2026-12-06T21:52:25.555418100+08:00","attempt":0,"phase":"finish","status":"REFUSED","durationMs":3}

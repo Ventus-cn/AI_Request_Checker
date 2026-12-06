@@ -1,0 +1,5 @@
+{"runId":"20261206-215051-a6a6ad","ts":"2026-12-06T21:50:51.848385700+08:00","attempt":0,"phase":"context","model":"qwen-plus","taskId":"AC20261206215051-8568","mode":"model","version":"revised","inputChars":128,"inputPreview":"审查完成后，用户可以点击“导出 PDF”下载当前审查报告。报告包含全部发现项、原文引用、验收标准和检索来源，不受页面筛选影响。导出过程不调用大模型。中文字体需要…"}
+{"runId":"20261206-215051-a6a6ad","ts":"2026-12-06T21:50:51.855905700+08:00","attempt":1,"phase":"model","status":"start","promptVersion":"revised","messages":2}
+{"runId":"20261206-215051-a6a6ad","ts":"2026-12-06T21:51:17.398460600+08:00","attempt":1,"phase":"model","status":"ok","durationMs":25535,"promptTokens":825,"completionTokens":1142}
+{"runId":"20261206-215051-a6a6ad","ts":"2026-12-06T21:51:17.407544300+08:00","attempt":1,"phase":"check","structureOk":true,"coverageOk":true,"schemaOk":true,"status":"ok","messages":"","groundingOk":true}
+{"runId":"20261206-215051-a6a6ad","ts":"2026-12-06T21:51:17.409627700+08:00","attempt":1,"phase":"finish","status":"SUCCESS","durationMs":25535}

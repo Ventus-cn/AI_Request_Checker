@@ -1,0 +1,106 @@
+{
+  "request": {
+    "text": "系统支持多人协作编辑需求文档。文档创建者可以邀请成员，成员分为只读和可编辑两种角色；只读成员不能修改文档内容。所有成员都可以修改文档内容并保存新版本，旧版本保留。文档大小不能超过 100MB，但系统必须支持任意大小的文档上传。每次保存后向所有成员发送通知，通知在 3 分钟内送达；成员退出后不再接收通知。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206220400-fcda",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 22:04:00",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206220400-fcda",
+  "finalView": {
+    "taskId": "AC20261206220400-fcda",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 10228,
+    "promptTokens": 837,
+    "completionTokens": 449,
+    "createdAt": "2026-12-06 22:04:00",
+    "startedAt": "2026-12-06 22:04:00",
+    "finishedAt": "2026-12-06 22:04:10",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "insufficient",
+      "summary": "需求存在多处逻辑矛盾与关键要素缺失，无法生成可执行验收标准：'所有成员都可以修改文档内容'与'只读成员不能修改文档内容'直接冲突；'必须支持任意大小的文档上传'与'文档大小不能超过 100MB'不可同时满足；未定义'成员退出'的判定方式（如前端关闭页面？后端主动登出？会话超时？）；未说明通知渠道（站内信？邮件？WebSocket？）、通知内容结构及‘送达’的验证口径（客户端收到？用户点击？服务端推送成功？）。",
+      "acceptanceCriteria": [],
+      "testSamples": [],
+      "openQuestions": [
+        "‘所有成员都可以修改文档内容’是否为笔误？是否应限定为‘可编辑角色成员’才能修改？请明确权限与操作的对应关系。",
+        "‘文档大小不能超过 100MB’与‘必须支持任意大小的文档上传’是否构成硬性矛盾？若需兼容超限文件，系统应如何处理（拒绝上传？自动分片？转存外部存储并仅保留元数据？）？",
+        "‘成员退出后不再接收通知’中的‘退出’具体指什么行为？是前端页面关闭、浏览器标签页关闭、Token 失效、还是调用明确的退出 API？该状态如何被系统实时感知并同步通知订阅关系？"
+      ],
+      "limits": [
+        "未定义文档版本号生成规则、旧版本保留策略（如保留全部历史？仅保留最近 N 版？按时间保留？）",
+        "未说明协作编辑的并发控制机制（如是否支持实时协同、冲突检测方式、合并策略），因此无法覆盖编辑冲突类测试场景",
+        "未指定通知送达时效性的测量起点（如从保存操作完成时刻起算？还是从服务端触发推送时刻起算？）和终点（如消息写入目标队列即算送达？还是客户端成功渲染通知UI？）"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 11118
+}

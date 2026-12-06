@@ -19,6 +19,12 @@ public class AcceptanceChecker {
   private static final Set<String> TEST_KINDS = Set.of("normal", "boundary", "exception");
   private static final Set<String> PRIORITIES = Set.of("must", "should", "could");
   private static final Pattern SPACE = Pattern.compile("\\s+");
+  private static final Pattern NUM_UNIT = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(秒|分钟|小时|天|年|MB|GB|KB|字|次|条|个|行|%|元|万元)");
+  private static final Pattern ROLE_READONLY = Pattern.compile("只读[^。；\\n]{0,30}(不能|不可|禁止)[^。；\\n]{0,20}修改");
+  private static final Pattern ROLE_ALL = Pattern.compile("所有[^。；\\n]{0,20}成员[^。；\\n]{0,20}(都)?可以[^。；\\n]{0,20}修改");
+  private static final Pattern ANY_SIZE = Pattern.compile("任意[^。；\\n]{0,10}(大小|尺寸)[^。；\\n]{0,10}(文件|文档)");
+  private static final Pattern SIZE_LIMIT = Pattern.compile("不超过\\s*\\d+\\s*(MB|GB|KB)");
+  private static final Pattern ZERO_IMPOSSIBLE = Pattern.compile("(?<!\\d)0\\s*(秒|字节)");
 
   public Checks check(String input, Report report) {
     List<String> messages = new ArrayList<>();
@@ -84,6 +90,18 @@ public class AcceptanceChecker {
         if (!coverage) messages.add("测试样例未同时覆盖 normal/boundary/exception");
       }
 
+      boolean duplicate = duplicateCriteria(report);
+      if (!duplicate) messages.add("验收标准之间存在重复或高度重叠");
+      boolean conflict = conflictHandled(input, report);
+      if (!conflict) messages.add("原文存在显式冲突，但 openQuestions 未明确指出");
+      structure = structure && duplicate && conflict;
+
+      List<String> missing = missingKeyConstraints(input, report);
+      if (!missing.isEmpty()) messages.add("关键约束未覆盖：" + String.join("、", missing));
+      boolean specific = specificSamples(report);
+      if (!specific) messages.add("测试样例的 input 或 expected 过短，无法直接执行");
+      coverage = coverage && missing.isEmpty() && specific;
+
       List<String> quotes = new ArrayList<>();
       report.acceptanceCriteria().forEach(ac -> quotes.add(ac.sourceQuote()));
       report.testSamples().forEach(ts -> quotes.add(ts.sourceQuote()));
@@ -109,6 +127,77 @@ public class AcceptanceChecker {
     }
 
     return new Checks(schema, grounding, structure, coverage, List.copyOf(messages));
+  }
+
+  private boolean duplicateCriteria(Report report) {
+    List<String> keys = new ArrayList<>();
+    for (Criterion ac : report.acceptanceCriteria()) {
+      keys.add(compact(ac.title() + ac.given() + ac.when() + ac.then()));
+    }
+    for (int i = 0; i < keys.size(); i++) {
+      for (int j = i + 1; j < keys.size(); j++) {
+        if (keys.get(i).isBlank() || keys.get(j).isBlank()) continue;
+        if (keys.get(i).equals(keys.get(j))) return false;
+        Set<Character> a = new HashSet<>();
+        Set<Character> b = new HashSet<>();
+        keys.get(i).chars().forEach(c -> a.add((char) c));
+        keys.get(j).chars().forEach(c -> b.add((char) c));
+        Set<Character> inter = new HashSet<>(a);
+        inter.retainAll(b);
+        Set<Character> union = new HashSet<>(a);
+        union.addAll(b);
+        if (union.isEmpty() || (double) inter.size() / union.size() > 0.85) return false;
+      }
+    }
+    return true;
+  }
+
+  /** 只识别测试集中出现的显式冲突模式，不承诺语义级冲突检测。 */
+  private boolean conflictDetected(String input) {
+    boolean role = ROLE_READONLY.matcher(input).find() && ROLE_ALL.matcher(input).find();
+    boolean size = ANY_SIZE.matcher(input).find() && SIZE_LIMIT.matcher(input).find();
+    boolean zero = ZERO_IMPOSSIBLE.matcher(input).find();
+    boolean prompt = input.contains("不需要任何提示") && input.contains("提示");
+    return role || size || zero || prompt;
+  }
+
+  private boolean conflictHandled(String input, Report report) {
+    if (!conflictDetected(input)) return true;
+    for (String question : report.openQuestions()) {
+      String q = compact(question);
+      if (q.contains("冲突") || q.contains("矛盾")) return true;
+    }
+    return false;
+  }
+
+  private List<String> missingKeyConstraints(String input, Report report) {
+    Set<String> required = numericTokens(input);
+    if (required.isEmpty()) return List.of();
+    StringBuilder hay = new StringBuilder();
+    for (Criterion ac : report.acceptanceCriteria()) {
+      hay.append(ac.title()).append(ac.given()).append(ac.when()).append(ac.then());
+    }
+    for (TestSample ts : report.testSamples()) hay.append(ts.expected());
+    String compactHay = compact(hay.toString());
+    List<String> missing = new ArrayList<>();
+    for (String token : required) {
+      if (!compactHay.contains(token)) missing.add(token);
+    }
+    return missing;
+  }
+
+  private Set<String> numericTokens(String input) {
+    Set<String> tokens = new HashSet<>();
+    var matcher = NUM_UNIT.matcher(input == null ? "" : input);
+    while (matcher.find()) tokens.add(matcher.group(1) + matcher.group(2));
+    return tokens;
+  }
+
+  private boolean specificSamples(Report report) {
+    for (TestSample ts : report.testSamples()) {
+      if (compact(ts.input()).length() < 8 || compact(ts.expected()).length() < 8) return false;
+    }
+    return true;
   }
 
   private boolean blank(String value) {

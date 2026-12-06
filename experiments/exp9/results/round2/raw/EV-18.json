@@ -1,0 +1,201 @@
+{
+  "request": {
+    "text": "开发一个需求评审系统，支持以下功能：\n1. 用户可以用手机号登录，验证码 6 位，5 分钟内有效；连续输错 5 次锁定 30 分钟。\n2. 用户可以创建评审任务，填写标题、需求正文和截止日期；正文不超过 5000 字。\n3. 评审任务可以设置 1 到 5 名评审人，评审人收到站内通知，通知在 10 分钟内送达。\n4. 评审人可以选择通过、驳回或转交；驳回必须填写原因，原因不少于 10 个字。\n5. 所有评审人完成后任务关闭，关闭后不能再修改；关闭时向创建者发送通知。\n6. 评审记录保存 2 年，创建者可以按状态和日期筛选。\n7. 管理员可以导出评审记录为 CSV，单次导出不超过 10000 行。\n8. 系统需要保证同一任务同一时间只有一名评审人可以编辑评审意见，避免覆盖。\n请根据以上需求生成可执行的验收标准和测试样例。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206215651-8f31",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:56:51",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206215651-8f31",
+  "finalView": {
+    "taskId": "AC20261206215651-8f31",
+    "reviewId": null,
+    "status": "CHECK_FAILED",
+    "statusLabel": "校验未通过",
+    "phase": "校验未通过",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": "CHECK_FAILED",
+    "errorMessage": "结果未通过程序检查：正常需求的验收标准数量应在 1-6 条；关键约束未覆盖：10分钟",
+    "retryable": true,
+    "duplicate": false,
+    "attempts": 3,
+    "durationMs": 112058,
+    "promptTokens": 7954,
+    "completionTokens": 5029,
+    "createdAt": "2026-12-06 21:56:51",
+    "startedAt": "2026-12-06 21:56:51",
+    "finishedAt": "2026-12-06 21:58:43",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "normal",
+      "summary": "需求明确包含全部关键数值约束（6位、5分钟、5次、30分钟、5000字、1-5人、10分钟、10字、2年、10000行），无内在冲突；‘10分钟内送达’为独立可验证时效要求，必须覆盖；验收标准精简为6条，严格对应原文核心功能点。",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "title": "手机号登录与验证码有效性验证",
+          "given": "用户已进入登录页面，系统处于可用状态，且未被锁定",
+          "when": "用户输入合法手机号并请求发送验证码，随后在5分钟内输入正确的6位数字验证码",
+          "then": "用户成功登录，会话建立，跳转至首页",
+          "sourceQuote": "用户可以用手机号登录，验证码 6 位，5 分钟内有效",
+          "priority": "must"
+        },
+        {
+          "id": "AC-2",
+          "title": "连续输错验证码触发账户锁定",
+          "given": "用户当前处于未锁定状态，且已在过去30分钟内累计输错4次验证码",
+          "when": "用户第5次输入错误的6位验证码",
+          "then": "系统拒绝认证，返回‘账户已被锁定30分钟’提示，且该手机号无法再请求新验证码",
+          "sourceQuote": "连续输错 5 次锁定 30 分钟",
+          "priority": "must"
+        },
+        {
+          "id": "AC-3",
+          "title": "评审任务正文长度上限校验",
+          "given": "已登录用户进入评审任务创建表单页",
+          "when": "用户填写标题、输入5001字的需求正文（含中文、英文、标点、空格）并点击提交",
+          "then": "系统阻止提交，页面显示错误提示：‘需求正文不得超过5000字’",
+          "sourceQuote": "正文不超过 5000 字",
+          "priority": "must"
+        },
+        {
+          "id": "AC-4",
+          "title": "评审人驳回时原因字数强制校验",
+          "given": "评审人已打开一个待评审任务，且任务状态为‘评审中’",
+          "when": "评审人选择‘驳回’操作，并在原因输入框中填入恰好9个Unicode字符后提交",
+          "then": "系统拦截提交，焦点定位至原因框，显示提示：‘驳回原因不少于10个字’",
+          "sourceQuote": "驳回必须填写原因，原因不少于 10 个字",
+          "priority": "must"
+        },
+        {
+          "id": "AC-5",
+          "title": "评审通知10分钟内送达保障",
+          "given": "创建者刚提交一个含2名评审人的任务，系统时间记为T0",
+          "when": "系统完成评审人分配逻辑并触发站内通知发送",
+          "then": "两名评审人均在T0+10分钟内收到通知（以服务端记录的接收时间戳为准），超时则触发告警日志",
+          "sourceQuote": "评审人收到站内通知，通知在 10 分钟内送达",
+          "priority": "must"
+        },
+        {
+          "id": "AC-6",
+          "title": "评审记录保存期限保障",
+          "given": "一个评审任务于2024-01-01创建并关闭",
+          "when": "系统时间到达2026-01-01T00:00:00Z（满2年整）之后的任意时刻",
+          "then": "该任务记录不可再被任何用户（含管理员）通过筛选、查询或导出接口获取；数据库中对应记录已被物理删除或逻辑归档不可见",
+          "sourceQuote": "评审记录保存 2 年",
+          "priority": "must"
+        }
+      ],
+      "testSamples": [
+        {
+          "id": "TS-1",
+          "kind": "normal",
+          "input": "用户手机号为13912345678，收到验证码'888999'后，在第2分30秒时输入该6位码",
+          "expected": "登录成功，返回HTTP 200响应，响应体含有效JWT token及跳转URL",
+          "sourceQuote": "用户可以用手机号登录，验证码 6 位，5 分钟内有效"
+        },
+        {
+          "id": "TS-2",
+          "kind": "boundary",
+          "input": "评审任务需求正文输入恰好5000个Unicode字符（含中文、英文字母、数字、标点、全角空格各1000个）",
+          "expected": "任务创建成功，数据库review_content字段长度为5000，HTTP响应状态码201",
+          "sourceQuote": "正文不超过 5000 字"
+        },
+        {
+          "id": "TS-3",
+          "kind": "exception",
+          "input": "评审人对任务ID=TR-2024-001执行驳回操作，原因字段值为'内容不全'（共8个UTF-8编码字符）",
+          "expected": "接口返回400 Bad Request，响应体JSON中error字段值为'驳回原因不少于10个字'，数据库无新增review_record",
+          "sourceQuote": "驳回必须填写原因，原因不少于 10 个字"
+        },
+        {
+          "id": "TS-4",
+          "kind": "boundary",
+          "input": "管理员发起导出请求，筛选条件匹配10000条评审记录（创建时间跨度为2024-01-01至2024-06-30）",
+          "expected": "导出成功，返回HTTP 200，响应体为UTF-8编码CSV文件，首行为字段头，总行数（含表头）为10001行",
+          "sourceQuote": "管理员可以导出评审记录为 CSV，单次导出不超过 10000 行"
+        },
+        {
+          "id": "TS-5",
+          "kind": "exception",
+          "input": "系统时间已过某评审任务关闭时间2年零1秒（例如任务关闭于2024-01-01T10:00:00Z，当前时间为2026-01-01T10:00:01Z），创建者执行按ID查询该任务",
+          "expected": "API返回404 Not Found，响应体JSON中message字段值为'评审记录已过期并清除'，数据库无该记录",
+          "sourceQuote": "评审记录保存 2 年"
+        },
+        {
+          "id": "TS-6",
+          "kind": "normal",
+          "input": "创建者于2024-05-01T14:00:00Z提交任务TR-2024-002，指定评审人A和B",
+          "expected": "评审人A和B均在2024-05-01T14:10:00Z前收到站内通知（服务端日志记录receive_time <= T0+600s）",
+          "sourceQuote": "评审人收到站内通知，通知在 10 分钟内送达"
+        }
+      ],
+      "openQuestions": [],
+      "limits": [
+        "未定义‘站内通知’的送达判定依据是服务端推送完成时间还是客户端确认接收时间；本验收标准采用服务端推送完成时间戳作为10分钟计时终点",
+        "未说明‘1到5名评审人’是否允许重复添加同一用户，或是否校验用户有效性（如已注销），此逻辑未纳入验收标准",
+        "未规定CSV导出文件中时间字段的格式（如ISO 8601带时区）、空值表示方式（NULL/空字符串），测试样例仅验证行数上限"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": false,
+      "messages": [
+        "关键约束未覆盖：10000行"
+      ]
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "retry",
+      "fallback",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 112348
+}

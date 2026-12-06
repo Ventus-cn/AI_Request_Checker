@@ -1,0 +1,9 @@
+{"runId":"20261206-215118-4ea222","ts":"2026-12-06T21:51:18.337180600+08:00","attempt":0,"phase":"context","model":"qwen-plus","taskId":"AC20261206215118-6cce","mode":"model","version":"revised","inputChars":121,"inputPreview":"在审查结果页，用户可以在追问输入框输入不超过 200 字的问题，点击“发送”后系统结合当前审查档案回答。回答应引用档案中的问题编号。追问超过 10 秒未返回时，…"}
+{"runId":"20261206-215118-4ea222","ts":"2026-12-06T21:51:18.343225600+08:00","attempt":1,"phase":"model","status":"start","promptVersion":"revised","messages":2}
+{"runId":"20261206-215118-4ea222","ts":"2026-12-06T21:51:41.910425800+08:00","attempt":1,"phase":"model","status":"ok","durationMs":23561,"promptTokens":820,"completionTokens":1054}
+{"runId":"20261206-215118-4ea222","ts":"2026-12-06T21:51:41.918549200+08:00","attempt":1,"phase":"check","structureOk":true,"coverageOk":false,"schemaOk":true,"status":"error","messages":"关键约束未覆盖：200字","groundingOk":true}
+{"runId":"20261206-215118-4ea222","ts":"2026-12-06T21:51:41.919540300+08:00","attempt":1,"phase":"repair","reason":"关键约束未覆盖：200字","status":"start"}
+{"runId":"20261206-215118-4ea222","ts":"2026-12-06T21:51:41.921540900+08:00","attempt":2,"phase":"model","status":"start","promptVersion":"revised","messages":4}
+{"runId":"20261206-215118-4ea222","ts":"2026-12-06T21:52:07.921360100+08:00","attempt":2,"phase":"model","status":"ok","durationMs":25997,"promptTokens":2012,"completionTokens":1166}
+{"runId":"20261206-215118-4ea222","ts":"2026-12-06T21:52:07.926873300+08:00","attempt":2,"phase":"check","structureOk":true,"coverageOk":true,"schemaOk":true,"status":"ok","messages":"","groundingOk":true}
+{"runId":"20261206-215118-4ea222","ts":"2026-12-06T21:52:07.929875800+08:00","attempt":2,"phase":"finish","status":"SUCCESS","durationMs":49558}

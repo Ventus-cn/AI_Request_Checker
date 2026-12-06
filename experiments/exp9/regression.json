@@ -1,0 +1,5 @@
+{
+  "mvn": "67/67 通过（含新增 ScopeGuardTest 与 AcceptanceCheckerTest）",
+  "web": "通过：vue-tsc + vite build，12.68 s，index-B3sUXhg4.js 约 1.08 MB",
+  "smoke": "通过：档案→任务→生成→编辑→保存→读取全链路，task AC20261206220038-ea44，2 次尝试，47.6 s"
+}

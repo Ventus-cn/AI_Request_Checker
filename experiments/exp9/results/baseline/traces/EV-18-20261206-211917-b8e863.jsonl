@@ -1,0 +1,5 @@
+{"runId":"20261206-211917-b8e863","ts":"2026-12-06T21:19:17.752917100+08:00","attempt":0,"phase":"context","taskId":"AC20261206211917-5c4d","model":"qwen-plus","inputPreview":"开发一个需求评审系统，支持以下功能： 1. 用户可以用手机号登录，验证码 6 位，5 分钟内有效；连续输错 5 次锁定 30 分钟。 2. 用户可以创建评审任务…","inputChars":364,"version":"revised","mode":"model"}
+{"runId":"20261206-211917-b8e863","ts":"2026-12-06T21:19:17.766170400+08:00","attempt":1,"phase":"model","status":"start","messages":2,"promptVersion":"revised"}
+{"runId":"20261206-211917-b8e863","ts":"2026-12-06T21:19:47.610049+08:00","attempt":1,"phase":"model","status":"ok","completionTokens":1344,"promptTokens":896,"durationMs":29838}
+{"runId":"20261206-211917-b8e863","ts":"2026-12-06T21:19:47.614050100+08:00","attempt":1,"phase":"check","coverageOk":true,"structureOk":true,"groundingOk":true,"messages":"","status":"ok","schemaOk":true}
+{"runId":"20261206-211917-b8e863","ts":"2026-12-06T21:19:47.615974400+08:00","attempt":1,"phase":"finish","durationMs":29838,"status":"SUCCESS"}

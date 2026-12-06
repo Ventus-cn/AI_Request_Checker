@@ -1,0 +1,18 @@
+{
+  "request": {
+    "text": "",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 400,
+  "response": {
+    "code": "INPUT_INVALID",
+    "error": "需求文本不能为空",
+    "status": 400,
+    "retryable": false,
+    "actions": [
+      "输入需求原文"
+    ]
+  },
+  "elapsedMs": 33
+}

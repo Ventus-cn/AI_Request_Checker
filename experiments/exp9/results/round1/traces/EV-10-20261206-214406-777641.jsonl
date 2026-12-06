@@ -1,0 +1,5 @@
+{"runId":"20261206-214406-777641","ts":"2026-12-06T21:44:06.673506200+08:00","attempt":0,"phase":"context","model":"qwen-plus","taskId":"AC20261206214406-4b96","mode":"model","version":"revised","inputChars":296,"inputPreview":"系统需要支持审查档案的多人协作。档案创建者可以邀请其他成员加入，被邀请成员分为“只读”和“可编辑”两种角色。只读成员可以查看档案正文、审查结果和导出记录，但不能…"}
+{"runId":"20261206-214406-777641","ts":"2026-12-06T21:44:06.681897200+08:00","attempt":1,"phase":"model","promptVersion":"revised","messages":2,"status":"start"}
+{"runId":"20261206-214406-777641","ts":"2026-12-06T21:44:39.292262+08:00","attempt":1,"phase":"model","status":"ok","durationMs":32608,"promptTokens":927,"completionTokens":1468}
+{"runId":"20261206-214406-777641","ts":"2026-12-06T21:44:39.299268800+08:00","attempt":1,"phase":"check","coverageOk":true,"schemaOk":true,"status":"ok","messages":"","groundingOk":true,"structureOk":true}
+{"runId":"20261206-214406-777641","ts":"2026-12-06T21:44:39.301784400+08:00","attempt":1,"phase":"finish","status":"SUCCESS","durationMs":32608}

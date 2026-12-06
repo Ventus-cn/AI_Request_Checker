@@ -1,0 +1,168 @@
+{
+  "request": {
+    "text": "用户可以上传 DOCX 或 PDF 格式的需求文档，单个文件不超过 10MB。上传后系统解析正文和内嵌图片，解析时间不超过 60 秒。文件超过 10MB 或格式不支持时，页面提示具体原因并拒绝上传。扫描版 PDF 需要调用视觉模型识别，识别失败的页面应在结果中标注未识别范围。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206211353-1901",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:13:53",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206211353-1901",
+  "finalView": {
+    "taskId": "AC20261206211353-1901",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 26490,
+    "promptTokens": 737,
+    "completionTokens": 1190,
+    "createdAt": "2026-12-06 21:13:53",
+    "startedAt": "2026-12-06 21:13:53",
+    "finishedAt": "2026-12-06 21:14:19",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "normal",
+      "summary": "需求明确指定了支持的文件格式（DOCX/PDF）、大小上限（10MB）、解析内容（正文和内嵌图片）、性能约束（≤60秒）、错误处理（提示具体原因并拒绝上传）、以及扫描版PDF的特殊处理（调用视觉模型、标注未识别范围），所有要素具备可验证性。",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "title": "支持上传 DOCX 和 PDF 格式文件",
+          "given": "用户处于需求文档上传页面，且本地存在一个合法 DOCX 文件",
+          "when": "用户选择该 DOCX 文件并点击上传按钮",
+          "then": "系统成功接收文件，开始解析正文和内嵌图片，无格式拒绝提示",
+          "sourceQuote": "用户可以上传 DOCX 或 PDF 格式的需求文档",
+          "priority": "must"
+        },
+        {
+          "id": "AC-2",
+          "title": "拒绝超限或不支持格式的上传并提示具体原因",
+          "given": "用户处于需求文档上传页面，且本地存在一个 EXE 文件（不支持格式）",
+          "when": "用户选择该 EXE 文件并点击上传按钮",
+          "then": "页面立即显示提示信息，明确指出‘格式不支持’并阻止上传流程继续",
+          "sourceQuote": "文件超过 10MB 或格式不支持时，页面提示具体原因并拒绝上传",
+          "priority": "must"
+        },
+        {
+          "id": "AC-3",
+          "title": "拒绝超 10MB 文件上传并提示具体原因",
+          "given": "用户处于需求文档上传页面，且本地存在一个 12MB 的 PDF 文件",
+          "when": "用户选择该 PDF 文件并点击上传按钮",
+          "then": "页面立即显示提示信息，明确指出‘文件大小超过 10MB’并阻止上传流程继续",
+          "sourceQuote": "文件超过 10MB 或格式不支持时，页面提示具体原因并拒绝上传",
+          "priority": "must"
+        },
+        {
+          "id": "AC-4",
+          "title": "解析时间不超过 60 秒",
+          "given": "用户已上传一个 9.8MB 的含 5 张内嵌图片的 PDF 文件，且该 PDF 为可编辑文本型（非扫描版）",
+          "when": "系统启动解析任务",
+          "then": "系统在 60 秒内完成正文与全部内嵌图片的提取，并进入结果展示状态",
+          "sourceQuote": "上传后系统解析正文和内嵌图片，解析时间不超过 60 秒",
+          "priority": "must"
+        },
+        {
+          "id": "AC-5",
+          "title": "扫描版 PDF 中识别失败的页面需标注未识别范围",
+          "given": "用户上传一个扫描版 PDF，其中第 3 页因图像模糊导致视觉模型识别失败",
+          "when": "系统完成解析并生成结果",
+          "then": "结果中标注‘第 3 页：未识别（视觉模型识别失败）’，且不将该页内容纳入正文提取结果",
+          "sourceQuote": "扫描版 PDF 需要调用视觉模型识别，识别失败的页面应在结果中标注未识别范围",
+          "priority": "must"
+        }
+      ],
+      "testSamples": [
+        {
+          "id": "TS-1",
+          "kind": "normal",
+          "input": "上传一个 7.2MB 的 DOCX 文件，含正文段落和 3 张内嵌 PNG 图片",
+          "expected": "系统在 60 秒内完成解析，返回完整正文文本及 3 张图片的二进制数据或可访问 URL",
+          "sourceQuote": "用户可以上传 DOCX 或 PDF 格式的需求文档，单个文件不超过 10MB。上传后系统解析正文和内嵌图片，解析时间不超过 60 秒。"
+        },
+        {
+          "id": "TS-2",
+          "kind": "boundary",
+          "input": "上传一个恰好 10MB 的 PDF 文件（字节大小为 10485760）",
+          "expected": "系统接受上传并启动解析；若解析成功，则在 ≤60 秒内返回结果；若因边界精度触发校验失败，则提示‘文件大小超过 10MB’",
+          "sourceQuote": "单个文件不超过 10MB"
+        },
+        {
+          "id": "TS-3",
+          "kind": "exception",
+          "input": "上传一个 15MB 的扫描版 PDF，其中第 2、4 页因严重倾斜和低对比度导致视觉模型识别失败",
+          "expected": "页面提示‘文件大小超过 10MB’并拒绝上传（不触发解析）",
+          "sourceQuote": "文件超过 10MB 或格式不支持时，页面提示具体原因并拒绝上传"
+        }
+      ],
+      "openQuestions": [],
+      "limits": [
+        "未定义‘内嵌图片’的具体提取粒度（如是否保留原始分辨率/元数据）；未说明视觉模型识别失败的判定标准（如置信度阈值）；未规定解析结果的数据结构或交付格式（如 JSON 字段命名）"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 27263
+}

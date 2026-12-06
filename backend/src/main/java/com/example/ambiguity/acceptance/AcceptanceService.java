@@ -23,23 +23,23 @@ import java.util.regex.Pattern;
 public class AcceptanceService {
   private static final DateTimeFormatter ID_TIME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
   private static final SecureRandom RANDOM = new SecureRandom();
-  private static final Pattern OUT_OF_SCOPE = Pattern.compile("(采购|报价|供应商|付款|审批|股票|基金|菜谱|旅游|医疗诊断|诉讼)");
-
   private final AcceptanceModelClient modelClient;
   private final AcceptancePrompts prompts;
   private final AcceptanceProperties props;
   private final AcceptanceRunLogger logger;
   private final AcceptanceChecker checker;
+  private final ScopeGuard scopeGuard;
   private final ObjectMapper mapper = new ObjectMapper();
 
   public AcceptanceService(AcceptanceModelClient modelClient, AcceptancePrompts prompts,
                            AcceptanceProperties props, AcceptanceRunLogger logger,
-                           AcceptanceChecker checker) {
+                           AcceptanceChecker checker, ScopeGuard scopeGuard) {
     this.modelClient = modelClient;
     this.prompts = prompts;
     this.props = props;
     this.logger = logger;
     this.checker = checker;
+    this.scopeGuard = scopeGuard;
   }
 
   public String modelName() {
@@ -133,7 +133,7 @@ public class AcceptanceService {
   /** v2 修订版：范围预检 + 模型调用 + 程序检查 + 有限修复。 */
   private RunResponse revisedRun(String runId, String text, String version, long started, AcceptanceContext ctx) {
     ctx.reportPhase("范围预检");
-    if (OUT_OF_SCOPE.matcher(text).find()) {
+    if (scopeGuard.shouldRefuse(text)) {
       Report report = new Report("out_of_scope",
           "当前输入不是软件需求，已拒绝生成验收标准。",
           List.of(), List.of(),
@@ -275,7 +275,8 @@ public class AcceptanceService {
     return "上一版输出未通过程序检查：" + String.join("；", messages)
         + "。请重写完整 JSON，逐条修正上述问题：requirementKind 必须正确；引用必须逐字来自原文；"
         + "正常需求的每条验收标准必须包含 Given/When/Then；测试样例必须同时覆盖 normal、boundary、exception；"
-        + "信息不足或超出范围时不要生成验收标准。只输出 JSON。";
+        + "信息不足或超出范围时不要生成验收标准；原文存在冲突时必须在 openQuestions 中明确写出“冲突/矛盾”，不得静默选择一种解释；"
+        + "原文中的关键数值约束必须落到验收标准或测试样例 expected 中。只输出 JSON。";
   }
 
   private RunResponse failed(String runId, String text, String version, long started,

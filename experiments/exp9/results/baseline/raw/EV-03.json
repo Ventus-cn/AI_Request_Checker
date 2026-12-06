@@ -1,0 +1,159 @@
+{
+  "request": {
+    "text": "审查完成后，用户可以点击“导出 PDF”下载当前审查报告。报告包含全部发现项、原文引用、验收标准和检索来源，不受页面筛选影响。导出过程不调用大模型。中文字体需要嵌入 PDF，保证在其他电脑上打开时不乱码。生成失败时提示“导出失败，请重试”，并记录错误日志。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206211420-9d1e",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:14:20",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206211420-9d1e",
+  "finalView": {
+    "taskId": "AC20261206211420-9d1e",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 22880,
+    "promptTokens": 732,
+    "completionTokens": 1027,
+    "createdAt": "2026-12-06 21:14:20",
+    "startedAt": "2026-12-06 21:14:20",
+    "finishedAt": "2026-12-06 21:14:43",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "normal",
+      "summary": "需求明确描述了导出PDF功能的行为、内容组成、技术约束（不调用大模型、中文字体嵌入）、异常处理及日志要求，具备可验证性。",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "title": "导出PDF包含全部发现项、原文引用、验收标准和检索来源，且不受页面筛选影响",
+          "given": "用户已完成审查，当前页面存在筛选条件（如仅显示高风险项）",
+          "when": "用户点击“导出 PDF”按钮",
+          "then": "生成的PDF文件内容完整包含所有审查发现项（含被筛选隐藏的项）、对应原文引用、每项的验收标准及检索来源",
+          "sourceQuote": "报告包含全部发现项、原文引用、验收标准和检索来源，不受页面筛选影响",
+          "priority": "must"
+        },
+        {
+          "id": "AC-2",
+          "title": "导出过程不调用大模型",
+          "given": "系统已部署大模型服务且处于可用状态",
+          "when": "用户点击“导出 PDF”按钮并成功触发导出流程",
+          "then": "系统未向大模型API发起任何请求，网络监控或后端日志中无大模型调用痕迹",
+          "sourceQuote": "导出过程不调用大模型",
+          "priority": "must"
+        },
+        {
+          "id": "AC-3",
+          "title": "PDF嵌入中文字体以确保跨设备显示不乱码",
+          "given": "导出的PDF文件在未安装对应中文字体的Windows/macOS/Linux电脑上打开",
+          "when": "用户双击打开导出的PDF文件",
+          "then": "所有中文字符（包括标题、发现项描述、原文引用、验收标准、检索来源等）均清晰、正确显示，无方框、问号或乱码",
+          "sourceQuote": "中文字体需要嵌入 PDF，保证在其他电脑上打开时不乱码",
+          "priority": "must"
+        },
+        {
+          "id": "AC-4",
+          "title": "导出失败时提示用户并记录错误日志",
+          "given": "PDF生成环节因磁盘满、内存不足或字体文件缺失等底层错误而失败",
+          "when": "用户点击“导出 PDF”按钮",
+          "then": "前端页面弹出提示框显示“导出失败，请重试”，同时后端将完整错误堆栈写入指定错误日志文件",
+          "sourceQuote": "生成失败时提示“导出失败，请重试”，并记录错误日志",
+          "priority": "must"
+        }
+      ],
+      "testSamples": [
+        {
+          "id": "TS-1",
+          "kind": "normal",
+          "input": "用户在审查完成页点击“导出 PDF”按钮，当前页面筛选为‘仅显示中风险及以上’，共12条发现项，其中5条被筛选隐藏",
+          "expected": "生成的PDF包含全部12条发现项及其原文引用、验收标准和检索来源，且所有中文正常显示",
+          "sourceQuote": "报告包含全部发现项、原文引用、验收标准和检索来源，不受页面筛选影响"
+        },
+        {
+          "id": "TS-2",
+          "kind": "boundary",
+          "input": "审查报告含1000条发现项，每项含200字原文引用、50字验收标准、100字检索来源，总文本量约35万汉字",
+          "expected": "PDF成功生成并打开，全文中文无乱码，文件大小合理（如<50MB），导出耗时≤90秒，无大模型调用",
+          "sourceQuote": "中文字体需要嵌入 PDF，保证在其他电脑上打开时不乱码"
+        },
+        {
+          "id": "TS-3",
+          "kind": "exception",
+          "input": "服务器临时磁盘空间不足导致PDF写入失败",
+          "expected": "前端显示“导出失败，请重试”，后端错误日志中包含时间戳、错误类型（如IOException）、失败路径及堆栈信息",
+          "sourceQuote": "生成失败时提示“导出失败，请重试”，并记录错误日志"
+        }
+      ],
+      "openQuestions": [],
+      "limits": [
+        "未定义PDF具体排版样式（如字体字号、页边距、分页逻辑）；未说明是否支持密码保护或数字签名；未明确错误日志的存储路径与保留周期"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 23198
+}

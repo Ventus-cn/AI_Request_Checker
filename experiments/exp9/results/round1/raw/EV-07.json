@@ -1,0 +1,108 @@
+{
+  "request": {
+    "text": "增加一个导出功能。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206214356-9f98",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:43:56",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206214356-9f98",
+  "finalView": {
+    "taskId": "AC20261206214356-9f98",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 7289,
+    "promptTokens": 750,
+    "completionTokens": 317,
+    "createdAt": "2026-12-06 21:43:56",
+    "startedAt": "2026-12-06 21:43:56",
+    "finishedAt": "2026-12-06 21:44:03",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "insufficient",
+      "summary": "需求仅提及'增加一个导出功能'，未说明导出对象（如数据列表、报表、文件类型）、触发方式、目标格式、输出位置、权限控制、异常处理等关键要素，无法形成可验证的验收标准。",
+      "acceptanceCriteria": [],
+      "testSamples": [],
+      "openQuestions": [
+        "导出功能作用于哪个具体业务数据或界面？例如：用户管理列表、订单查询结果、还是某张报表？",
+        "导出支持哪些文件格式？例如：Excel（.xlsx）、CSV、PDF 或其他？",
+        "导出操作由谁执行？是否需特定角色权限（如管理员、运营人员）？",
+        "导出失败时如何反馈？是否提示具体原因（如网络中断、数据为空、超时）？",
+        "导出文件的命名规则、默认保存位置（浏览器下载目录？服务端生成后提供链接？）是否需要约定？"
+      ],
+      "limits": [
+        "未提供任何可验证的行为、输入、输出或约束条件，无法生成 given/when/then 形式的验收标准",
+        "未指定任何边界值（如最大导出行数、超时阈值）、异常场景或成功判定依据",
+        "不假设默认行为（如‘默认导出全部数据’或‘默认为Excel格式’），所有缺失要素均列为待确认问题"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 8111
+}

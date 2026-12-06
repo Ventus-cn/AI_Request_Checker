@@ -1,0 +1,5 @@
+{"runId":"20261206-214322-de0c4b","ts":"2026-12-06T21:43:22.958609700+08:00","attempt":0,"phase":"context","model":"qwen-plus","taskId":"AC20261206214322-f4de","mode":"model","version":"revised","inputChars":121,"inputPreview":"在审查结果页，用户可以在追问输入框输入不超过 200 字的问题，点击“发送”后系统结合当前审查档案回答。回答应引用档案中的问题编号。追问超过 10 秒未返回时，…"}
+{"runId":"20261206-214322-de0c4b","ts":"2026-12-06T21:43:22.963117500+08:00","attempt":1,"phase":"model","promptVersion":"revised","messages":2,"status":"start"}
+{"runId":"20261206-214322-de0c4b","ts":"2026-12-06T21:43:46.436751500+08:00","attempt":1,"phase":"model","status":"ok","durationMs":23470,"promptTokens":820,"completionTokens":1051}
+{"runId":"20261206-214322-de0c4b","ts":"2026-12-06T21:43:46.445413200+08:00","attempt":1,"phase":"check","coverageOk":true,"schemaOk":true,"status":"ok","messages":"","groundingOk":true,"structureOk":true}
+{"runId":"20261206-214322-de0c4b","ts":"2026-12-06T21:43:46.446421800+08:00","attempt":1,"phase":"finish","status":"SUCCESS","durationMs":23470}

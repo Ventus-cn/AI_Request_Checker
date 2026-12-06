@@ -1,0 +1,104 @@
+{
+  "request": {
+    "text": "系统要快一点，用户体验好一些。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206214347-186d",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:43:47",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206214347-186d",
+  "finalView": {
+    "taskId": "AC20261206214347-186d",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 4501,
+    "promptTokens": 753,
+    "completionTokens": 191,
+    "createdAt": "2026-12-06 21:43:47",
+    "startedAt": "2026-12-06 21:43:47",
+    "finishedAt": "2026-12-06 21:43:51",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "insufficient",
+      "summary": "需求缺乏可验证的性能指标、具体用户场景、输入输出定义及验收口径，无法生成可执行的验收标准",
+      "acceptanceCriteria": [],
+      "testSamples": [],
+      "openQuestions": [
+        "‘快一点’的具体性能指标是什么？例如页面加载时间需≤1秒，还是接口响应时间≤200ms？",
+        "‘用户体验好一些’对应哪些可观测的行为或度量？例如任务完成率提升、错误率下降、NPS得分阈值，或特定交互流程（如点击次数≤3步）？",
+        "该需求针对哪个具体功能模块或用户操作路径？例如登录、搜索、表单提交，还是全局响应？"
+      ],
+      "limits": [
+        "未指定任何角色、输入、输出、边界条件或异常场景；无法构造given/when/then结构；所有表述均为主观定性描述，无量化基准或可验证依据"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 5067
+}

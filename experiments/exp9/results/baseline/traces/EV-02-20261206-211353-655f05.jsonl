@@ -1,0 +1,5 @@
+{"runId":"20261206-211353-655f05","ts":"2026-12-06T21:13:53.251893300+08:00","attempt":0,"phase":"context","taskId":"AC20261206211353-1901","model":"qwen-plus","inputPreview":"用户可以上传 DOCX 或 PDF 格式的需求文档，单个文件不超过 10MB。上传后系统解析正文和内嵌图片，解析时间不超过 60 秒。文件超过 10MB 或格式…","inputChars":138,"version":"revised","mode":"model"}
+{"runId":"20261206-211353-655f05","ts":"2026-12-06T21:13:53.257886300+08:00","attempt":1,"phase":"model","status":"start","messages":2,"promptVersion":"revised"}
+{"runId":"20261206-211353-655f05","ts":"2026-12-06T21:14:19.753719600+08:00","attempt":1,"phase":"model","status":"ok","completionTokens":1190,"promptTokens":737,"durationMs":26490}
+{"runId":"20261206-211353-655f05","ts":"2026-12-06T21:14:19.766911+08:00","attempt":1,"phase":"check","coverageOk":true,"structureOk":true,"groundingOk":true,"messages":"","status":"ok","schemaOk":true}
+{"runId":"20261206-211353-655f05","ts":"2026-12-06T21:14:19.769980500+08:00","attempt":1,"phase":"finish","durationMs":26490,"status":"SUCCESS"}

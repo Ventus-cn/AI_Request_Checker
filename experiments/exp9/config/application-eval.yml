@@ -1,0 +1,20 @@
+# 实验9 固定评测配置（对应 backend/src/main/resources/application.yml 的 app 段）
+app:
+  ai-mode: qwen
+  qwen-model: qwen-plus
+  acceptance:
+    enabled: true
+    model: qwen-plus
+    temperature: 0.2
+    max-tokens: 2000
+    timeout-ms: 60000
+    max-attempts: 3
+    max-input-chars: 3000
+    prompt-version: revised
+  integration:
+    enabled: true
+    executor-core: 2
+    executor-max: 4
+    queue-capacity: 20
+    retention-days: 30
+    cleanup-interval-ms: 3600000

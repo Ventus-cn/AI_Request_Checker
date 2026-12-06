@@ -31,13 +31,13 @@ class AcceptanceServiceTest {
   private static final String GOOD_JSON = """
       {"requirementKind":"normal","summary":"已生成",
        "acceptanceCriteria":[{"id":"AC-1","title":"大小校验","given":"系统已就绪","when":"上传 11MB 文件",
-       "then":"拒绝并提示原因","sourceQuote":"文件超过 10MB 时提示原因并拒绝上传","priority":"must"}],
+       "then":"提示超过 10MB 并拒绝上传","sourceQuote":"文件超过 10MB 时提示原因并拒绝上传","priority":"must"}],
        "testSamples":[
-         {"id":"TS-1","kind":"normal","input":"上传 5MB PDF","expected":"解析成功",
+         {"id":"TS-1","kind":"normal","input":"上传 5MB PDF","expected":"解析成功并返回正文",
           "sourceQuote":"用户可以上传 DOCX 或 PDF 格式的需求文档"},
-         {"id":"TS-2","kind":"boundary","input":"上传 10MB 文件","expected":"解析成功",
+         {"id":"TS-2","kind":"boundary","input":"上传 10MB 文件","expected":"接受上传并在 60 秒内完成解析",
           "sourceQuote":"单个文件不超过 10MB"},
-         {"id":"TS-3","kind":"exception","input":"上传 11MB 文件","expected":"拒绝并提示",
+         {"id":"TS-3","kind":"exception","input":"上传 11MB 文件","expected":"提示具体原因并拒绝上传",
           "sourceQuote":"文件超过 10MB 时提示原因并拒绝上传"}],
        "openQuestions":[],"limits":[]}
       """;
@@ -46,7 +46,7 @@ class AcceptanceServiceTest {
     AcceptanceProperties props = new AcceptanceProperties();
     props.setMaxAttempts(maxAttempts);
     return new AcceptanceService(client, new AcceptancePrompts(), props,
-        mock(AcceptanceRunLogger.class), new AcceptanceChecker());
+        mock(AcceptanceRunLogger.class), new AcceptanceChecker(), new ScopeGuard());
   }
 
   @Test
@@ -113,6 +113,19 @@ class AcceptanceServiceTest {
     assertEquals("SUCCESS", response.status());
     assertEquals(1, response.attempts());
     assertEquals(null, response.checks());
+    verify(client, org.mockito.Mockito.times(1)).chat(anyList());
+  }
+
+  @Test
+  void procurementSoftwareReachesModelInsteadOfBeingRefused() {
+    AcceptanceModelClient client = mock(AcceptanceModelClient.class);
+    when(client.chat(anyList()))
+        .thenReturn(new AcceptanceModelClient.ChatResult(GOOD_JSON, 100, 80, 1000));
+
+    RunResponse response = service(client, 1).run(new RunRequest(
+        "开发一套采购管理系统，采购员创建采购申请，经理审批后生成采购订单。", "revised", "model"));
+
+    org.junit.jupiter.api.Assertions.assertNotEquals("REFUSED", response.status());
     verify(client, org.mockito.Mockito.times(1)).chat(anyList());
   }
 

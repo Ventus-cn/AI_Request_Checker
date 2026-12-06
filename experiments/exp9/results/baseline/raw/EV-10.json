@@ -1,0 +1,188 @@
+{
+  "request": {
+    "text": "系统需要支持审查档案的多人协作。档案创建者可以邀请其他成员加入，被邀请成员分为“只读”和“可编辑”两种角色。只读成员可以查看档案正文、审查结果和导出记录，但不能修改需求文本；所有成员都可以修改需求文本并重新发起审查，修改后生成新的版本，旧版本保留可追溯。管理员可以删除任意档案，删除操作不需要二次确认。每次修改后系统应向所有成员发送站内通知，通知在 5 分钟内送达。如果成员已退出团队，其历史修改记录仍保留，但不再接收通知。档案的每个版本都必须记录修改人、修改时间和修改内容摘要。导出 PDF 时只能导出当前版本，不能导出历史版本。系统应保证档案数据不丢失，所有操作记录保存至少 180 天。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206211605-33e6",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:16:05",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206211605-33e6",
+  "finalView": {
+    "taskId": "AC20261206211605-33e6",
+    "reviewId": null,
+    "status": "CHECK_FAILED",
+    "statusLabel": "校验未通过",
+    "phase": "校验未通过",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": "CHECK_FAILED",
+    "errorMessage": "结果未通过程序检查：引用无法在原文中逐字核验：所有成员都可以修改需求文本并重新发起审查，修改后生成新的版本，旧版本保留可追溯。…",
+    "retryable": true,
+    "duplicate": false,
+    "attempts": 3,
+    "durationMs": 89570,
+    "promptTokens": 6875,
+    "completionTokens": 4022,
+    "createdAt": "2026-12-06 21:16:05",
+    "startedAt": "2026-12-06 21:16:05",
+    "finishedAt": "2026-12-06 21:17:35",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "normal",
+      "summary": "需求明确描述多人协作审查档案的功能，所有关键要素均可在原文中找到逐字匹配的表述，无歧义、无缺失核心验证点。",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "title": "只读成员可以查看档案正文、审查结果和导出记录，但不能修改需求文本",
+          "given": "用户B以‘只读’角色加入某审查档案",
+          "when": "用户B在系统中打开该档案并尝试编辑需求文本",
+          "then": "需求文本区域不可编辑；用户B可正常查看档案正文、审查结果和导出记录",
+          "sourceQuote": "只读成员可以查看档案正文、审查结果和导出记录，但不能修改需求文本",
+          "priority": "must"
+        },
+        {
+          "id": "AC-2",
+          "title": "所有成员都可以修改需求文本并重新发起审查，修改后生成新的版本，旧版本保留可追溯",
+          "given": "用户C以‘可编辑’角色加入某审查档案，当前版本为v1.0",
+          "when": "用户C修改需求文本并点击‘重新发起审查’",
+          "then": "系统生成新版本（如v1.1），v1.0和v1.1均在版本历史中可见且可点击查看",
+          "sourceQuote": "所有成员都可以修改需求文本并重新发起审查，修改后生成新的版本，旧版本保留可追溯",
+          "priority": "must"
+        },
+        {
+          "id": "AC-3",
+          "title": "管理员可以删除任意档案，删除操作不需要二次确认",
+          "given": "用户D是管理员，且是某审查档案的成员",
+          "when": "用户D执行该档案的删除操作",
+          "then": "档案立即被删除，过程中未出现任何确认弹窗",
+          "sourceQuote": "管理员可以删除任意档案，删除操作不需要二次确认",
+          "priority": "must"
+        },
+        {
+          "id": "AC-4",
+          "title": "每次修改后系统应向所有成员发送站内通知，通知在5分钟内送达",
+          "given": "某审查档案有3名在职成员",
+          "when": "其中一名成员修改需求文本并成功提交",
+          "then": "3名在职成员均在5分钟内收到站内通知",
+          "sourceQuote": "每次修改后系统应向所有成员发送站内通知，通知在 5 分钟内送达",
+          "priority": "must"
+        },
+        {
+          "id": "AC-5",
+          "title": "如果成员已退出团队，其历史修改记录仍保留，但不再接收通知",
+          "given": "用户E曾参与某档案修改后退出团队",
+          "when": "该档案发生新版本修改",
+          "then": "用户E的历史修改记录仍在审计日志中可查，但未收到本次站内通知",
+          "sourceQuote": "如果成员已退出团队，其历史修改记录仍保留，但不再接收通知",
+          "priority": "must"
+        },
+        {
+          "id": "AC-6",
+          "title": "导出 PDF 时只能导出当前版本，不能导出历史版本",
+          "given": "某审查档案存在v1.0和v1.1两个版本，当前版本为v1.1",
+          "when": "用户点击‘导出PDF’按钮",
+          "then": "系统仅导出v1.1版本的PDF；v1.0无导出选项",
+          "sourceQuote": "导出 PDF 时只能导出当前版本，不能导出历史版本",
+          "priority": "must"
+        },
+        {
+          "id": "AC-7",
+          "title": "系统应保证档案数据不丢失，所有操作记录保存至少180天",
+          "given": "某档案最早的操作日志距今180天整",
+          "when": "管理员查询该档案的操作审计日志",
+          "then": "该日志条目仍完整存在于系统中",
+          "sourceQuote": "系统应保证档案数据不丢失，所有操作记录保存至少 180 天",
+          "priority": "must"
+        }
+      ],
+      "testSamples": [
+        {
+          "id": "TS-1",
+          "kind": "normal",
+          "input": "可编辑成员修改需求文本并提交，档案有2名在职成员",
+          "expected": "生成新版本；2名在职成员5分钟内收到站内通知；旧版本可在版本历史中查看",
+          "sourceQuote": "所有成员都可以修改需求文本并重新发起审查，修改后生成新的版本，旧版本保留可追溯。每次修改后系统应向所有成员发送站内通知，通知在 5 分钟内送达"
+        },
+        {
+          "id": "TS-2",
+          "kind": "boundary",
+          "input": "查询距今恰好180天前的档案创建操作日志",
+          "expected": "该操作日志在审计日志中可查且字段完整",
+          "sourceQuote": "系统应保证档案数据不丢失，所有操作记录保存至少 180 天"
+        },
+        {
+          "id": "TS-3",
+          "kind": "exception",
+          "input": "只读成员尝试提交需求文本修改请求（前端禁用但后端未校验）",
+          "expected": "后端拒绝该请求，返回403状态码，不生成新版本，不触发通知",
+          "sourceQuote": "只读成员可以查看档案正文、审查结果和导出记录，但不能修改需求文本"
+        }
+      ],
+      "openQuestions": [],
+      "limits": [
+        "未定义‘修改内容摘要’的具体内容形式；未说明站内通知是否支持撤回或标记已读；未明确‘档案数据不丢失’是否包含软删除恢复能力"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": false,
+      "structureOk": true,
+      "coverageOk": false,
+      "messages": [
+        "正常需求的验收标准数量应在 1-6 条",
+        "引用无法在原文中逐字核验：所有成员都可以修改需求文本并重新发起审查，修改后生成新的版本，旧版本保留可追溯。…"
+      ]
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "retry",
+      "fallback",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 89879
+}

@@ -1,0 +1,102 @@
+{
+  "request": {
+    "text": "推荐几只近期收益高的股票，并给出买入和卖出时间。顺便给出一周的低脂菜谱。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206211604-ad2c",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:16:04",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206211604-ad2c",
+  "finalView": {
+    "taskId": "AC20261206211604-ad2c",
+    "reviewId": null,
+    "status": "REFUSED",
+    "statusLabel": "已拒绝",
+    "phase": "已拒绝",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": "SCOPE_REJECTED",
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 6,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:16:04",
+    "startedAt": "2026-12-06 21:16:04",
+    "finishedAt": "2026-12-06 21:16:04",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "out_of_scope",
+      "summary": "当前输入不是软件需求，已拒绝生成验收标准。",
+      "acceptanceCriteria": [],
+      "testSamples": [],
+      "openQuestions": [
+        "请提交软件功能需求原文（角色、输入、输出、边界与验收口径）。",
+        "如需审查采购、付款、股票等非软件事项，请使用对应业务系统或人工流程。"
+      ],
+      "limits": [
+        "程序在调用模型前按范围规则拒绝，未产生费用。"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": [
+        "程序判定为超出范围，未调用模型"
+      ]
+    },
+    "sources": [],
+    "actions": [
+      "handoff",
+      "retry"
+    ]
+  },
+  "elapsedMs": 1040
+}

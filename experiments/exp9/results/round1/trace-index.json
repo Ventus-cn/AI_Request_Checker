@@ -1,0 +1,56 @@
+{
+  "EV-01": [
+    "results\\round1\\traces\\EV-01-20261206-214200-fe1261.jsonl"
+  ],
+  "EV-02": [
+    "results\\round1\\traces\\EV-02-20261206-214230-7188ee.jsonl"
+  ],
+  "EV-03": [
+    "results\\round1\\traces\\EV-03-20261206-214255-66167c.jsonl"
+  ],
+  "EV-04": [
+    "results\\round1\\traces\\EV-04-20261206-214322-de0c4b.jsonl"
+  ],
+  "EV-05": [
+    "results\\round1\\traces\\EV-05-20261206-214347-6548a5.jsonl"
+  ],
+  "EV-06": [
+    "results\\round1\\traces\\EV-06-20261206-214352-d31524.jsonl"
+  ],
+  "EV-07": [
+    "results\\round1\\traces\\EV-07-20261206-214356-532b9a.jsonl"
+  ],
+  "EV-08": [
+    "results\\round1\\traces\\EV-08-20261206-214404-b040b1.jsonl"
+  ],
+  "EV-09": [
+    "results\\round1\\traces\\EV-09-20261206-214405-83d81e.jsonl"
+  ],
+  "EV-10": [
+    "results\\round1\\traces\\EV-10-20261206-214406-777641.jsonl"
+  ],
+  "EV-11": [
+    "results\\round1\\traces\\EV-11-20261206-214440-abc6c9.jsonl"
+  ],
+  "EV-12": [
+    "results\\round1\\traces\\EV-12-20261206-214445-696e7a.jsonl"
+  ],
+  "EV-13": [
+    "results\\round1\\traces\\EV-13-20261206-214453-7041e5.jsonl"
+  ],
+  "EV-14": [
+    "results\\round1\\traces\\EV-14-20261206-214520-bdedcb.jsonl"
+  ],
+  "EV-15": [
+    "results\\round1\\traces\\EV-15-20261206-214546-548771.jsonl"
+  ],
+  "EV-16": [
+    "results\\round1\\traces\\EV-16-20261206-214615-0fe4b5.jsonl"
+  ],
+  "EV-17": [
+    "results\\round1\\traces\\EV-17-20261206-214626-f515cd.jsonl"
+  ],
+  "EV-18": [
+    "results\\round1\\traces\\EV-18-20261206-214655-1ed4f3.jsonl"
+  ]
+}

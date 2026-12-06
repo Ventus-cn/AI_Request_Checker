@@ -1,0 +1,106 @@
+{
+  "request": {
+    "text": "系统必须支持所有文件格式，包括 DOCX、PDF、EXE 和压缩包；但只允许上传不超过 0 字节的文件。上传成功后必须在 0 秒内返回结果。失败时不需要任何提示。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206214445-5a75",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:44:45",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206214445-5a75",
+  "finalView": {
+    "taskId": "AC20261206214445-5a75",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 7987,
+    "promptTokens": 794,
+    "completionTokens": 345,
+    "createdAt": "2026-12-06 21:44:45",
+    "startedAt": "2026-12-06 21:44:45",
+    "finishedAt": "2026-12-06 21:44:53",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "insufficient",
+      "summary": "需求存在逻辑矛盾（'支持所有文件格式'与'只允许上传不超过 0 字节的文件'无法共存）、不可行约束（'0 秒内返回结果'违反物理时延）、以及缺失关键定义（如'上传成功'判定依据、'失败'的触发条件、系统角色与交互方式），导致无法生成可执行验收标准。",
+      "acceptanceCriteria": [],
+      "testSamples": [],
+      "openQuestions": [
+        "‘不超过 0 字节的文件’是否指仅允许空文件（即大小为 0 字节）？是否排除所有非空文件（包括 DOCX/PDF/EXE/压缩包等）？",
+        "‘0 秒内返回结果’是要求服务端处理延迟为 0 毫秒，还是指客户端感知无等待？该指标是否包含网络传输时间？",
+        "‘失败时不需要任何提示’是否意味着接口必须静默失败（如 HTTP 200 返回但无错误标识），还是允许返回错误码但禁止前端展示提示？"
+      ],
+      "limits": [
+        "未定义上传入口（如 API 端点、Web 表单或 CLI 命令），无法确定输入载体和协议；",
+        "未说明‘系统支持文件格式’的具体含义（是解析、存储、预览、还是仅不拦截 MIME 类型？）；",
+        "未指定上传主体角色（如普通用户、管理员）、认证方式及权限边界，影响验收上下文。"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 8120
+}

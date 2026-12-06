@@ -1,0 +1,165 @@
+{
+  "request": {
+    "text": "审查完成后，用户可以点击“导出 PDF”下载当前审查报告。报告包含全部发现项、原文引用、验收标准和检索来源，不受页面筛选影响。导出过程不调用大模型。中文字体需要嵌入 PDF，保证在其他电脑上打开时不乱码。生成失败时提示“导出失败，请重试”，并记录错误日志。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206214255-2be4",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:42:55",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206214255-2be4",
+  "finalView": {
+    "taskId": "AC20261206214255-2be4",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 26529,
+    "promptTokens": 825,
+    "completionTokens": 1189,
+    "createdAt": "2026-12-06 21:42:55",
+    "startedAt": "2026-12-06 21:42:55",
+    "finishedAt": "2026-12-06 21:43:22",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "normal",
+      "summary": "需求描述了审查报告导出为PDF的功能，明确了内容范围、技术约束（不调用大模型、中文字体嵌入）、失败处理及日志记录，具备可验证的角色、输入（点击动作）、输出（PDF文件或错误提示）、边界（全部发现项，不受筛选影响）和异常（生成失败），可生成验收标准与测试样例。",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "title": "导出PDF包含全部审查发现项且不受页面筛选影响",
+          "given": "用户已完成审查，页面上存在筛选条件（如仅显示高风险项），且审查报告中存在多个发现项、原文引用、验收标准和检索来源",
+          "when": "用户点击‘导出 PDF’按钮",
+          "then": "生成的PDF文件中完整包含所有发现项、对应原文引用、验收标准和检索来源，未因页面当前筛选状态而遗漏任何条目",
+          "sourceQuote": "报告包含全部发现项、原文引用、验收标准和检索来源，不受页面筛选影响",
+          "priority": "must"
+        },
+        {
+          "id": "AC-2",
+          "title": "PDF导出过程不调用大模型",
+          "given": "系统已集成大模型服务，且审查报告内容已全部生成并就绪",
+          "when": "用户点击‘导出 PDF’按钮并成功生成PDF",
+          "then": "系统未发起任何大模型API调用（可通过服务端日志或调用链追踪确认）",
+          "sourceQuote": "导出过程不调用大模型",
+          "priority": "must"
+        },
+        {
+          "id": "AC-3",
+          "title": "PDF嵌入中文字体以确保跨设备显示正常",
+          "given": "生成的PDF在未安装对应中文字体的操作系统（如英文版Windows）上被打开",
+          "when": "用户用Adobe Acrobat Reader或系统默认PDF阅读器打开导出的PDF",
+          "then": "所有中文字符清晰可读、无方框、无乱码、无替换字体告警",
+          "sourceQuote": "中文字体需要嵌入 PDF，保证在其他电脑上打开时不乱码",
+          "priority": "must"
+        },
+        {
+          "id": "AC-4",
+          "title": "导出失败时给出明确提示并记录错误日志",
+          "given": "PDF生成环节因磁盘满、权限不足或字体资源缺失等底层错误而失败",
+          "when": "用户点击‘导出 PDF’按钮",
+          "then": "前端页面弹出或显示‘导出失败，请重试’提示，且后端同步写入结构化错误日志（含时间、用户ID、错误类型、堆栈摘要）",
+          "sourceQuote": "生成失败时提示“导出失败，请重试”，并记录错误日志",
+          "priority": "must"
+        }
+      ],
+      "testSamples": [
+        {
+          "id": "TS-1",
+          "kind": "normal",
+          "input": "用户处于审查完成页，页面筛选为‘仅显示中风险’，共12条发现项（含高/中/低各4条），点击‘导出 PDF’",
+          "expected": "生成的PDF共包含全部12条发现项及其原文引用、验收标准和检索来源",
+          "sourceQuote": "报告包含全部发现项、原文引用、验收标准和检索来源，不受页面筛选影响"
+        },
+        {
+          "id": "TS-2",
+          "kind": "boundary",
+          "input": "审查报告含500+条发现项，每条含200字原文引用和3条验收标准，系统内存剩余100MB",
+          "expected": "PDF仍成功生成（无OOM或超时），且所有中文字符在目标设备上无乱码",
+          "sourceQuote": "中文字体需要嵌入 PDF，保证在其他电脑上打开时不乱码"
+        },
+        {
+          "id": "TS-3",
+          "kind": "exception",
+          "input": "PDF生成服务临时不可用（如PDF库进程崩溃）",
+          "expected": "前端显示‘导出失败，请重试’，后端日志中存在ERROR级别记录，含‘PDF generation failed’关键词和时间戳",
+          "sourceQuote": "生成失败时提示“导出失败，请重试”，并记录错误日志"
+        }
+      ],
+      "openQuestions": [
+        "‘原文引用’在PDF中的具体排版格式是否需保留原始段落缩进、高亮或行号？原文未说明。",
+        "‘检索来源’字段在PDF中是否需保留超链接？若需，嵌入链接是否要求可点击（即非纯文本）？原文未明确。",
+        "错误日志的存储位置、保留周期及访问权限是否有额外合规要求？原文仅要求‘记录’，未定义日志规范。"
+      ],
+      "limits": [
+        "未覆盖PDF文件命名规则（如是否含时间戳、审查ID）",
+        "未覆盖导出触发后的UI反馈状态（如按钮置灰、加载动画）",
+        "未覆盖多语言混合内容（如中英混排）下的字体嵌入策略，原文仅强调‘中文字体’"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 27442
+}

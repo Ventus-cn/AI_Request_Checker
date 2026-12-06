@@ -1,0 +1,165 @@
+{
+  "request": {
+    "text": "在审查结果页，用户可以在追问输入框输入不超过 200 字的问题，点击“发送”后系统结合当前审查档案回答。回答应引用档案中的问题编号。追问超过 10 秒未返回时，页面提示“回答超时，请重试”，并允许重新发送。追问内容为空时，“发送”按钮不可用。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206214322-f4de",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:43:22",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206214322-f4de",
+  "finalView": {
+    "taskId": "AC20261206214322-f4de",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 23470,
+    "promptTokens": 820,
+    "completionTokens": 1051,
+    "createdAt": "2026-12-06 21:43:22",
+    "startedAt": "2026-12-06 21:43:22",
+    "finishedAt": "2026-12-06 21:43:46",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "normal",
+      "summary": "需求描述了审查结果页中追问功能的交互逻辑，包括输入长度限制、发送按钮状态控制、回答引用要求、超时处理及重试机制，要素完整可验证。",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "title": "追问输入长度限制",
+          "given": "用户位于审查结果页，追问输入框处于可编辑状态",
+          "when": "用户在追问输入框中输入201个汉字并尝试触发发送操作",
+          "then": "输入框拒绝接受第201个字符，或光标无法移入第201位，且‘发送’按钮保持不可用状态",
+          "sourceQuote": "用户可以在追问输入框输入不超过 200 字的问题",
+          "priority": "must"
+        },
+        {
+          "id": "AC-2",
+          "title": "空输入时发送按钮禁用",
+          "given": "用户位于审查结果页，追问输入框为空",
+          "when": "用户聚焦追问输入框后未输入任何字符",
+          "then": "‘发送’按钮始终处于禁用（disabled）状态，不可点击",
+          "sourceQuote": "追问内容为空时，“发送”按钮不可用。",
+          "priority": "must"
+        },
+        {
+          "id": "AC-3",
+          "title": "系统回答需引用档案中的问题编号",
+          "given": "用户已成功提交一个非空追问，且系统在10秒内完成响应",
+          "when": "系统返回回答内容",
+          "then": "回答文本中至少包含一个形如‘问题#1’‘问题#5’等格式的明确引用，该编号与当前审查档案中实际存在的问题编号一致",
+          "sourceQuote": "系统结合当前审查档案回答。回答应引用档案中的问题编号。",
+          "priority": "must"
+        },
+        {
+          "id": "AC-4",
+          "title": "追问超时提示与重试支持",
+          "given": "用户已提交追问，且后端服务模拟延迟超过10秒未返回响应",
+          "when": "等待满10秒后仍未收到有效回答",
+          "then": "页面显示提示文字“回答超时，请重试”，且‘发送’按钮恢复为可用状态，允许用户再次提交",
+          "sourceQuote": "追问超过 10 秒未返回时，页面提示“回答超时，请重试”，并允许重新发送。",
+          "priority": "must"
+        }
+      ],
+      "testSamples": [
+        {
+          "id": "TS-1",
+          "kind": "normal",
+          "input": "追问输入框内容为'请解释问题#3的判定依据？'（共15个汉字），点击发送",
+          "expected": "系统在10秒内返回回答，且回答中包含对问题#3的引用（如'根据问题#3的规则...'）",
+          "sourceQuote": "系统结合当前审查档案回答。回答应引用档案中的问题编号。"
+        },
+        {
+          "id": "TS-2",
+          "kind": "boundary",
+          "input": "追问输入框内容为200个汉字（无空格、无换行），点击发送",
+          "expected": "发送按钮可用，系统正常接收并响应；若输入201字则无法完成输入或发送按钮不可用",
+          "sourceQuote": "用户可以在追问输入框输入不超过 200 字的问题"
+        },
+        {
+          "id": "TS-3",
+          "kind": "exception",
+          "input": "追问输入框为空，点击发送按钮",
+          "expected": "按钮无响应，不发起请求，无网络调用，界面无变化",
+          "sourceQuote": "追问内容为空时，“发送”按钮不可用。"
+        }
+      ],
+      "openQuestions": [
+        "‘当前审查档案’是否指页面加载时绑定的唯一档案？切换档案后追问是否仍关联原档案？",
+        "‘问题编号’的具体格式是否固定（如是否含前缀‘问题#’、是否支持字母编号如‘Q2’）？原文未明确格式规范。",
+        "超时判定是前端计时还是后端响应超时？若网络中断导致请求未发出，是否也触发‘回答超时’提示？"
+      ],
+      "limits": [
+        "未定义回答内容的渲染位置（如是否追加到历史问答区）、样式或滚动行为；",
+        "未说明多次超时后的降级策略（如是否限制重试次数）；",
+        "未规定回答中引用编号的最小/最大出现次数，仅要求‘应引用’，未定义缺失引用时的失败判定方式。"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 24310
+}

@@ -1,0 +1,174 @@
+{
+  "request": {
+    "text": "系统需要提供付款审批工作流。员工提交付款申请，填写收款方、金额、用途和发票编号；金额不超过 1 万元时由直属主管审批，超过 1 万元时依次由部门负责人和财务审批。审批人可以在待办列表中同意或驳回，驳回时必须填写原因。审批完成后系统向申请人发送站内通知，通知在 5 分钟内送达。所有审批意见保留 2 年。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206214520-dc0e",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:45:20",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206214520-dc0e",
+  "finalView": {
+    "taskId": "AC20261206214520-dc0e",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 25047,
+    "promptTokens": 841,
+    "completionTokens": 1124,
+    "createdAt": "2026-12-06 21:45:20",
+    "startedAt": "2026-12-06 21:45:20",
+    "finishedAt": "2026-12-06 21:45:45",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "normal",
+      "summary": "需求描述了付款审批工作流的完整业务规则，包含角色、输入字段、金额分层审批逻辑、操作行为、通知时效与数据保留要求，具备可验证性。",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "title": "金额≤1万元时仅需直属主管审批",
+          "given": "员工提交一笔付款申请，收款方、金额（如9999元）、用途、发票编号均已填写",
+          "when": "系统接收到该申请",
+          "then": "该申请仅进入直属主管的待办列表，不进入部门负责人和财务的待办列表",
+          "sourceQuote": "金额不超过 1 万元时由直属主管审批",
+          "priority": "must"
+        },
+        {
+          "id": "AC-2",
+          "title": "金额>1万元时触发多级审批链",
+          "given": "员工提交一笔付款申请，金额为10001元，其余字段完整",
+          "when": "系统接收到该申请",
+          "then": "该申请首先进入部门负责人的待办列表；部门负责人同意后，自动进入财务的待办列表",
+          "sourceQuote": "超过 1 万元时依次由部门负责人和财务审批",
+          "priority": "must"
+        },
+        {
+          "id": "AC-3",
+          "title": "驳回操作强制填写原因",
+          "given": "审批人（主管/部门负责人/财务）打开一笔待审批申请",
+          "when": "审批人点击‘驳回’按钮",
+          "then": "系统阻止提交，提示‘请填写驳回原因’并聚焦至原因输入框",
+          "sourceQuote": "驳回时必须填写原因",
+          "priority": "must"
+        },
+        {
+          "id": "AC-4",
+          "title": "审批完成后5分钟内发送站内通知",
+          "given": "付款申请已完成全部审批环节（无论通过或驳回）",
+          "when": "审批流程状态变更为‘已完成’",
+          "then": "系统在5分钟内向申请人发送一条含审批结果和意见的站内通知",
+          "sourceQuote": "审批完成后系统向申请人发送站内通知，通知在 5 分钟内送达",
+          "priority": "must"
+        },
+        {
+          "id": "AC-5",
+          "title": "审批意见保留2年",
+          "given": "一笔付款申请已完成审批且已过1年11个月",
+          "when": "系统执行定期数据审计检查",
+          "then": "该申请对应的所有审批人意见（含同意/驳回及原因）仍可查询且未被物理或逻辑删除",
+          "sourceQuote": "所有审批意见保留 2 年",
+          "priority": "must"
+        }
+      ],
+      "testSamples": [
+        {
+          "id": "TS-1",
+          "kind": "normal",
+          "input": "员工提交申请：收款方='张三贸易有限公司'，金额=8500元，用途='办公耗材采购'，发票编号='FP20240001'",
+          "expected": "申请仅出现在直属主管待办列表；主管同意后流程结束；申请人5分钟内收到‘已通过’站内通知",
+          "sourceQuote": "员工提交付款申请，填写收款方、金额、用途和发票编号；金额不超过 1 万元时由直属主管审批"
+        },
+        {
+          "id": "TS-2",
+          "kind": "boundary",
+          "input": "员工提交申请：金额=10000元（等于阈值）",
+          "expected": "申请仅进入直属主管待办列表（不触发部门负责人和财务审批）",
+          "sourceQuote": "金额不超过 1 万元时由直属主管审批"
+        },
+        {
+          "id": "TS-3",
+          "kind": "exception",
+          "input": "部门负责人在审批界面点击‘驳回’但未填写原因即提交",
+          "expected": "系统拒绝提交，显示必填提示，不更新审批状态",
+          "sourceQuote": "驳回时必须填写原因"
+        }
+      ],
+      "openQuestions": [
+        "‘直属主管’和‘部门负责人’的角色如何在系统中定义？是否基于组织架构树自动识别，还是需人工配置审批人？",
+        "站内通知的具体内容格式是否有要求（例如是否必须包含审批人姓名、时间、意见原文）？原文仅提‘含审批结果和意见’，但未明确字段粒度。",
+        "‘保留2年’指从审批完成时间起算，还是从申请提交时间起算？是否支持按法规要求延长保留期？"
+      ],
+      "limits": [
+        "未定义收款方字段的校验规则（如是否允许个人、是否需匹配供应商库）",
+        "未说明审批人同意/驳回后的页面跳转或状态反馈细节",
+        "未规定并发审批、撤回申请、超时自动流转等异常流程"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 25416
+}

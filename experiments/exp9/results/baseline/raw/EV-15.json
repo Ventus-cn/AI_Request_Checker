@@ -1,0 +1,168 @@
+{
+  "request": {
+    "text": "开发一个医疗预约系统。患者可以选择科室和医生，查看未来 7 天的号源并预约；每个患者每天最多预约 2 个号。预约成功后发送短信通知；就诊前一天可以取消，取消后号源立即释放。医生可以设置停诊，停诊时系统自动取消已预约的号并通知患者。所有预约记录保存 1 年。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206211750-1568",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:17:50",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206211750-1568",
+  "finalView": {
+    "taskId": "AC20261206211750-1568",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 24396,
+    "promptTokens": 734,
+    "completionTokens": 1091,
+    "createdAt": "2026-12-06 21:17:50",
+    "startedAt": "2026-12-06 21:17:50",
+    "finishedAt": "2026-12-06 21:18:15",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "normal",
+      "summary": "该需求描述了医疗预约系统的核心功能，包含患者预约、号源限制、通知机制、取消与停诊处理、数据保存周期等可验证行为，要素完整，可生成验收标准。",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "title": "患者可在未来7天内选择科室和医生并查看可用号源",
+          "given": "系统已配置至少一个科室和一名医生，且该医生在未来7天内有排班",
+          "when": "患者进入预约页面，选择目标科室和医生，并查看其未来7天的号源列表",
+          "then": "系统显示该医生在当前日期起算的未来7个自然日内每日的可用号源（含日期、时段、剩余数量）",
+          "sourceQuote": "患者可以选择科室和医生，查看未来 7 天的号源并预约",
+          "priority": "must"
+        },
+        {
+          "id": "AC-2",
+          "title": "每个患者每天最多成功预约2个号",
+          "given": "某患者当日已成功预约2个号（同一医生或不同医生）",
+          "when": "该患者尝试在同一日再次提交第3个预约请求",
+          "then": "系统拒绝预约，页面提示‘今日预约已达上限（2个）’并保持原预约记录不变",
+          "sourceQuote": "每个患者每天最多预约 2 个号",
+          "priority": "must"
+        },
+        {
+          "id": "AC-3",
+          "title": "预约成功后立即向患者发送短信通知",
+          "given": "患者完成预约流程且系统返回预约成功状态",
+          "when": "预约事务提交并持久化完成",
+          "then": "系统调用短信网关，向患者预留手机号发送包含预约日期、医生姓名、科室及预约号的短信",
+          "sourceQuote": "预约成功后发送短信通知",
+          "priority": "must"
+        },
+        {
+          "id": "AC-4",
+          "title": "就诊前一天允许患者取消预约，取消后号源立即释放",
+          "given": "患者持有次日就诊的预约记录，且当前时间为就诊日前一天的任意时刻",
+          "when": "患者在客户端发起该预约的取消操作并确认",
+          "then": "系统删除该预约记录，对应时段号源数量+1，并同步更新可预约列表",
+          "sourceQuote": "就诊前一天可以取消，取消后号源立即释放",
+          "priority": "must"
+        },
+        {
+          "id": "AC-5",
+          "title": "医生设置停诊时，系统自动取消其所有已预约号并通知患者",
+          "given": "某医生已设置未来某日停诊，且当日存在至少1条有效预约",
+          "when": "系统检测到该停诊生效（如停诊配置保存或定时任务触发）",
+          "then": "系统批量取消该医生在停诊日的所有预约记录，向每位相关患者发送含停诊说明的短信通知",
+          "sourceQuote": "医生可以设置停诊，停诊时系统自动取消已预约的号并通知患者",
+          "priority": "must"
+        }
+      ],
+      "testSamples": [
+        {
+          "id": "TS-1",
+          "kind": "normal",
+          "input": "患者A在周一上午10:00预约张医生周二上午8:00号源",
+          "expected": "预约成功，系统显示预约成功页，并向患者A手机号发送含‘周二上午8:00，张医生，内科，预约号：20240501001’的短信",
+          "sourceQuote": "预约成功后发送短信通知"
+        },
+        {
+          "id": "TS-2",
+          "kind": "boundary",
+          "input": "患者B在周三已预约李医生上午9:00和下午3:00两个号，再尝试预约王医生周三上午11:00号源",
+          "expected": "系统拒绝预约，提示‘今日预约已达上限（2个）’",
+          "sourceQuote": "每个患者每天最多预约 2 个号"
+        },
+        {
+          "id": "TS-3",
+          "kind": "exception",
+          "input": "患者C尝试在就诊当日（非就诊前一天）取消已预约的周四号源",
+          "expected": "系统拒绝取消操作，提示‘仅可在就诊前一天取消预约’",
+          "sourceQuote": "就诊前一天可以取消，取消后号源立即释放"
+        }
+      ],
+      "openQuestions": [],
+      "limits": [
+        "未明确短信内容模板格式及失败重试机制；未定义‘未来7天’是否包含当天；未说明停诊设置生效时间点（实时/定时）；未规定1年保存期的起始计算基准（预约创建时间/就诊时间/取消时间）"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 25317
+}

@@ -1,0 +1,104 @@
+{
+  "request": {
+    "text": "系统必须支持所有文件格式，包括 DOCX、PDF、EXE 和压缩包；但只允许上传不超过 0 字节的文件。上传成功后必须在 0 秒内返回结果。失败时不需要任何提示。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261206211740-cc1c",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-06 21:17:40",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261206211740-cc1c",
+  "finalView": {
+    "taskId": "AC20261206211740-cc1c",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 1,
+    "durationMs": 7019,
+    "promptTokens": 701,
+    "completionTokens": 305,
+    "createdAt": "2026-12-06 21:17:40",
+    "startedAt": "2026-12-06 21:17:40",
+    "finishedAt": "2026-12-06 21:17:47",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "insufficient",
+      "summary": "需求存在逻辑矛盾（'支持所有文件格式'与'只允许上传不超过 0 字节的文件'无法共存）、不可实现约束（'0 秒内返回结果'违反物理时延）、缺失关键定义（'失败'未界定、'不需要任何提示'与用户可见性冲突），且缺少角色、输入触发方式、输出结构等必要要素",
+      "acceptanceCriteria": [],
+      "testSamples": [],
+      "openQuestions": [
+        "‘不超过 0 字节的文件’是否指仅允许空文件（即 size === 0）？是否排除所有非空文件（包括 DOCX/PDF/EXE/压缩包等）？",
+        "‘0 秒内返回结果’是否为笔误？可接受的最大响应延迟阈值是多少（如 100ms / 1s）？",
+        "‘失败’的具体判定条件是什么？例如：文件大小 > 0 字节、格式不在支持列表中、网络超时、服务端异常等，哪些情形属于本条所述的‘失败’？"
+      ],
+      "limits": [
+        "不生成验收标准或测试样例，因需求存在根本性逻辑矛盾与不可验证性；不假设任何默认行为（如空文件是否合法、失败是否含 HTTP 状态码）；不自行修正原文中的数值或约束"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 8105
+}

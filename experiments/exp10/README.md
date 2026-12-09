@@ -49,7 +49,7 @@ python experiments/exp10/compare_regression.py
 | 时刻 | Commit | 内容 |
 |---|---|---|
 | 起点 | `32c3195` | 实验9 收尾 |
-| 防护代码 | `9577a07` | 注入检测、脱敏、输出校验、限额、审计与单测 |
+| 防护代码 | `9d45d9f` | 注入检测、脱敏、输出校验、限额、审计与单测 |
 | 测试与修复 | 见 `git log`（C2） | 用例、结果、日志脱敏、multipart 修复、截图 |
 | 报告 | 见 `git log`（C3） | Word/PDF 与提交材料 |
 

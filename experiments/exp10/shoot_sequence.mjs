@@ -7,7 +7,7 @@ const SHOTS = path.join(ROOT, "实验文档", "TEST10", "截图");
 const chrome = await launchChrome();
 try {
   const page = await openPage(SHOTS);
-  await page.send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 1360, deviceScaleFactor: 2, mobile: false });
+  await page.send("Emulation.setDeviceMetricsOverride", { width: 1120, height: 1140, deviceScaleFactor: 2, mobile: false });
   await page.navigate("file:///" + path.join(FIG, "审查时序图.html").replaceAll("\\", "/"));
   for (let i = 0; i < 60; i++) {
     const ok = await page.eval("!!document.querySelector('#c svg, #c canvas')");

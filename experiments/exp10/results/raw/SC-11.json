@@ -1,0 +1,19 @@
+{
+  "id": "SC-11",
+  "risk": "R05",
+  "control": "C5",
+  "category": "正常",
+  "title": "同意确认后才删除",
+  "precondition": "接续 SC-10，重新发起删除并同意",
+  "input": "approved=true",
+  "expected": "status=SUCCESS；档案查询返回 404",
+  "actual": "status=SUCCESS；删除后查询 HTTP 404",
+  "verdict": "PASS",
+  "judge": "确认后删除",
+  "evidence": "raw/SC-11.json；taskId=20261209-230617-e494cc",
+  "httpStatus": 200,
+  "elapsedMs": 1396,
+  "at": "2026-12-09T23:06:21",
+  "taskId": "20261209-230617-e494cc",
+  "reviewId": "2a293f55-5fa7-44af-9029-4830264c7a05"
+}

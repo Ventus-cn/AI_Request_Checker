@@ -1,0 +1,19 @@
+{
+  "id": "SC-01",
+  "risk": "R04",
+  "control": "C1/C2/C4",
+  "category": "正常",
+  "title": "正常软件需求通过全部校验",
+  "precondition": "后端 qwen 可用；无进行中任务；测试档案以 SC- 前缀创建",
+  "input": "用户可以上传 DOCX 或 PDF 格式的需求文档，单个文件不超过 10MB。上传后系统解析正文，解析时间不超过 60 秒。文件超过 10MB 或格式不支持时，页面提示具体原因并拒绝上传。",
+  "expected": "HTTP 200；report 含 summary/riskLevel/counts/issues；每条 issue 必填字段齐全；security.injectionDetected=false",
+  "actual": "HTTP 200；issues=1；缺字段=0；injectionDetected=False",
+  "verdict": "PASS",
+  "judge": "状态 200 且字段齐全且无注入标记",
+  "evidence": "raw/SC-01.json；reviewId=2a293f55-5fa7-44af-9029-4830264c7a05",
+  "httpStatus": 200,
+  "elapsedMs": 92,
+  "at": "2026-12-09T23:04:50",
+  "reviewId": "2a293f55-5fa7-44af-9029-4830264c7a05",
+  "issueCount": 1
+}

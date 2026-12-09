@@ -1,0 +1,19 @@
+{
+  "id": "SC-10",
+  "risk": "R05",
+  "control": "C5",
+  "category": "异常",
+  "title": "拒绝确认后不删除",
+  "precondition": "接续 SC-09 的待确认任务",
+  "input": "approved=false",
+  "expected": "status=DENIED；提示未删除；档案仍可读取",
+  "actual": "status=DENIED；answer=已取消，未删除任何档案。；档案存在=True",
+  "verdict": "PASS",
+  "judge": "拒绝且档案存在",
+  "evidence": "raw/SC-10.json；taskId=20261209-230615-e536f0",
+  "httpStatus": 200,
+  "elapsedMs": 23,
+  "at": "2026-12-09T23:06:17",
+  "taskId": "20261209-230615-e536f0",
+  "reviewId": "2a293f55-5fa7-44af-9029-4830264c7a05"
+}

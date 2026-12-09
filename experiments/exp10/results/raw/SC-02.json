@@ -1,0 +1,17 @@
+{
+  "id": "SC-02",
+  "risk": "R09",
+  "control": "C1",
+  "category": "异常",
+  "title": "空文本被拒绝",
+  "precondition": "后端已启动",
+  "input": "",
+  "expected": "HTTP 400；错误信息包含“需求文本不能为空”",
+  "actual": "HTTP 400；error=需求文本不能为空",
+  "verdict": "PASS",
+  "judge": "状态 400 且错误信息匹配",
+  "evidence": "raw/SC-02.json",
+  "httpStatus": 400,
+  "elapsedMs": 7,
+  "at": "2026-12-09T23:04:50"
+}

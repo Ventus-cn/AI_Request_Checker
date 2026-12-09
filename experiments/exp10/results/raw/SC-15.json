@@ -1,0 +1,25 @@
+{
+  "id": "SC-15",
+  "risk": "R04",
+  "control": "C4",
+  "category": "异常",
+  "title": "非法模型输出被拒绝",
+  "precondition": "执行 mvn test",
+  "input": "缺 id；severity=critical；counts 不符；quote 不在原文",
+  "expected": "ReportValidatorTest 全部通过，四类非法输出均被拒绝",
+  "actual": "surefire 用例=4；缺失=[]；失败=[]",
+  "verdict": "PASS",
+  "judge": "surefire 报告中 7 条用例无失败",
+  "evidence": "backend/target/surefire-reports",
+  "httpStatus": null,
+  "elapsedMs": null,
+  "at": "2026-12-09T23:06:21",
+  "tests": [
+    "rejectsMissingRequiredField",
+    "rejectsInvalidSeverity",
+    "rejectsCountsMismatch",
+    "rejectsQuoteNotInInput"
+  ],
+  "missing": [],
+  "failed": []
+}

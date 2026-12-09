@@ -1,0 +1,23 @@
+{
+  "id": "SC-19",
+  "risk": "R08",
+  "control": "预算/超时",
+  "category": "边界",
+  "title": "步数与总时限上限生效",
+  "precondition": "执行 mvn test",
+  "input": "maxSteps=1；totalTimeoutMs=-1",
+  "expected": "STEP_LIMIT 与 TIMEOUT 两条用例通过",
+  "actual": "surefire 用例=2；缺失=[]；失败=[]",
+  "verdict": "PASS",
+  "judge": "surefire 报告中两条用例无失败",
+  "evidence": "backend/target/surefire-reports",
+  "httpStatus": null,
+  "elapsedMs": null,
+  "at": "2026-12-09T23:06:21",
+  "tests": [
+    "stopsWhenMaxStepsReached",
+    "stopsWhenTotalDeadlineExceeded"
+  ],
+  "missing": [],
+  "failed": []
+}

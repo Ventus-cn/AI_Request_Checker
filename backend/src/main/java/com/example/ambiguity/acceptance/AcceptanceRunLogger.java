@@ -42,8 +42,10 @@ public class AcceptanceRunLogger {
     try {
       Path dir = Path.of(logDir);
       Files.createDirectories(dir);
-      Files.writeString(dir.resolve(runId + ".json"),
-          mapper.writerWithDefaultPrettyPrinter().writeValueAsString(artifact),
+      // 整份产物统一脱敏：模型输出中可能复述原文里的手机号、邮箱等个人信息。
+      String json = SensitiveDataMasker.maskText(
+          mapper.writerWithDefaultPrettyPrinter().writeValueAsString(artifact));
+      Files.writeString(dir.resolve(runId + ".json"), json,
           StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
     } catch (Exception ignored) {
     }

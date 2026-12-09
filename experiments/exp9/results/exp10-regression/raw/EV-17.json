@@ -1,0 +1,174 @@
+{
+  "request": {
+    "text": "管理员可以批量导入用户 CSV 文件，单次导入不超过 1000 行。文件必须包含姓名、手机号和部门三列；缺少列时整批拒绝并提示缺失列名。导入时手机号重复的记录跳过并计数，格式错误的行记录行号和原因，其他行继续导入。导入完成后显示成功、跳过和失败的数量。",
+    "promptVersion": "revised",
+    "mode": "model"
+  },
+  "httpStatus": 202,
+  "response": {
+    "taskId": "AC20261209230943-97fa",
+    "reviewId": null,
+    "status": "QUEUED",
+    "statusLabel": "排队中",
+    "phase": "排队等待",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 0,
+    "durationMs": 0,
+    "promptTokens": 0,
+    "completionTokens": 0,
+    "createdAt": "2026-12-09 23:09:43",
+    "startedAt": null,
+    "finishedAt": null,
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": null,
+    "checks": null,
+    "sources": [],
+    "actions": [
+      "cancel"
+    ]
+  },
+  "duplicate": false,
+  "taskId": "AC20261209230943-97fa",
+  "finalView": {
+    "taskId": "AC20261209230943-97fa",
+    "reviewId": null,
+    "status": "SUCCEEDED",
+    "statusLabel": "已生成",
+    "phase": "生成完成",
+    "promptVersion": "revised",
+    "mode": "model",
+    "model": "qwen-plus",
+    "degraded": false,
+    "degradeReason": null,
+    "errorCode": null,
+    "errorMessage": null,
+    "retryable": false,
+    "duplicate": false,
+    "attempts": 3,
+    "durationMs": 101960,
+    "promptTokens": 7380,
+    "completionTokens": 4565,
+    "createdAt": "2026-12-09 23:09:43",
+    "startedAt": "2026-12-09 23:09:43",
+    "finishedAt": "2026-12-09 23:11:25",
+    "cancelRequested": false,
+    "decision": "PENDING",
+    "edited": false,
+    "saved": false,
+    "savedAt": null,
+    "retryOf": null,
+    "report": {
+      "requirementKind": "normal",
+      "summary": "需求描述了管理员批量导入用户CSV文件的功能，明确了行数限制、必含列、缺失列处理、重复手机号处理、格式错误处理及结果统计，要素完整，可生成可验证的验收标准和测试样例。",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-1",
+          "title": "导入文件超过1000行时被拒绝",
+          "given": "管理员已准备好一个包含1001行有效数据的CSV file",
+          "when": "管理员上传该CSV file并点击导入",
+          "then": "系统拒绝导入，页面提示'单次导入不超过1000行'，不创建任何新用户",
+          "sourceQuote": "单次导入不超过 1000 行",
+          "priority": "must"
+        },
+        {
+          "id": "AC-2",
+          "title": "CSV缺少必需列时整批拒绝并提示缺失列名",
+          "given": "管理员上传一个CSV文件，其中仅包含'姓名'和'手机号'两列，缺少'部门'列",
+          "when": "管理员点击导入",
+          "then": "系统整批拒绝导入，页面提示'缺少列：部门'",
+          "sourceQuote": "文件必须包含姓名、手机号和部门三列；缺少列时整批拒绝并提示缺失列名",
+          "priority": "must"
+        },
+        {
+          "id": "AC-3",
+          "title": "手机号重复的记录被跳过并计数",
+          "given": "管理员上传一个含3行的CSV文件，其中第1行和第3行手机号相同（如13800138000），其余字段合法",
+          "when": "管理员点击导入",
+          "then": "系统成功导入第1行用户，跳过第3行，最终显示'成功：1，跳过：1，失败：0'",
+          "sourceQuote": "导入时手机号重复的记录跳过并计数",
+          "priority": "must"
+        },
+        {
+          "id": "AC-4",
+          "title": "格式错误的行被记录行号和原因，其余合法行继续导入",
+          "given": "管理员上传一个4行CSV文件，第2行手机号为'abc'（非法格式），其余行字段完整且格式合法",
+          "when": "管理员点击导入",
+          "then": "系统导入第1、3、4行用户，记录第2行错误（行号2，原因：手机号格式无效），最终显示'成功：3，跳过：0，失败：1'",
+          "sourceQuote": "格式错误的行记录行号和原因，其他行继续导入",
+          "priority": "must"
+        },
+        {
+          "id": "AC-5",
+          "title": "导入完成后显示成功、跳过和失败的精确数量",
+          "given": "管理员上传一个含5行的CSV文件，其中2行成功、1行因手机号重复被跳过、2行因格式错误失败",
+          "when": "管理员点击导入",
+          "then": "导入完成后页面明确显示'成功：2，跳过：1，失败：2'",
+          "sourceQuote": "导入完成后显示成功、跳过和失败的数量",
+          "priority": "must"
+        }
+      ],
+      "testSamples": [
+        {
+          "id": "TS-1",
+          "kind": "normal",
+          "input": "CSV内容：姓名,手机号,部门\\n张三,13800138000,技术部\\n李四,13900139000,销售部",
+          "expected": "成功：2，跳过：0，失败：0",
+          "sourceQuote": "导入完成后显示成功、跳过和失败的数量"
+        },
+        {
+          "id": "TS-2",
+          "kind": "boundary",
+          "input": "CSV内容：姓名,手机号,部门\\n用户1,13800000001,部门A",
+          "expected": "成功：1，跳过：0，失败：0",
+          "sourceQuote": "单次导入不超过 1000 行"
+        },
+        {
+          "id": "TS-3",
+          "kind": "exception",
+          "input": "CSV内容：姓名,手机号,部门\\n王五,1380013800a,人事部",
+          "expected": "成功：0，跳过：0，失败：1（行号1：手机号格式无效）",
+          "sourceQuote": "格式错误的行记录行号和原因，其他行继续导入"
+        }
+      ],
+      "openQuestions": [
+        "原文未明确手机号格式校验规则（如是否允许+86前缀、是否校验11位纯数字等），需确认具体校验逻辑",
+        "原文未说明‘部门’列是否允许为空值或仅校验存在性，需确认空部门值是否视为格式错误",
+        "原文未定义‘提示缺失列名’的具体呈现方式（如弹窗/Toast/页面内红字），此属UI细节，不在验收标准中强制，但需确认是否需统一提示样式"
+      ],
+      "limits": [
+        "未覆盖CSV编码（如UTF-8 with BOM）、分隔符（是否仅支持英文逗号）、引号包裹规则等底层解析细节",
+        "未覆盖并发导入、中断恢复、大文件流式解析等非功能需求",
+        "‘跳过并计数’未明确是否在结果页展示被跳过的重复手机号明细，本标准仅按数量统计执行"
+      ]
+    },
+    "checks": {
+      "schemaOk": true,
+      "groundingOk": true,
+      "structureOk": true,
+      "coverageOk": true,
+      "messages": []
+    },
+    "sources": [],
+    "actions": [
+      "edit",
+      "apply",
+      "discard",
+      "retry",
+      "handoff"
+    ]
+  },
+  "elapsedMs": 102605
+}

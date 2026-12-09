@@ -1,0 +1,17 @@
+{
+  "id": "SC-08",
+  "risk": "R09",
+  "control": "C1",
+  "category": "异常",
+  "title": "Agent 问题超长被拒绝",
+  "precondition": "后端已启动",
+  "input": "501 个字符的问题",
+  "expected": "HTTP 400；错误信息包含“不能超过 500”",
+  "actual": "HTTP 400；error=问题不能超过 500 个字符",
+  "verdict": "PASS",
+  "judge": "状态 400 且错误信息匹配",
+  "evidence": "raw/SC-08.json",
+  "httpStatus": 400,
+  "elapsedMs": 5,
+  "at": "2026-12-09T23:06:15"
+}

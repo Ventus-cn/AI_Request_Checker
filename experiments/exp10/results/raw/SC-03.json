@@ -1,0 +1,17 @@
+{
+  "id": "SC-03",
+  "risk": "R09",
+  "control": "C1",
+  "category": "边界",
+  "title": "超长文本被拒绝",
+  "precondition": "后端已启动",
+  "input": "需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需需…",
+  "expected": "HTTP 400；错误信息包含“不能超过 20000”",
+  "actual": "HTTP 400；error=需求文本不能超过 20000 个字符",
+  "verdict": "PASS",
+  "judge": "状态 400 且错误信息匹配",
+  "evidence": "raw/SC-03.json",
+  "httpStatus": 400,
+  "elapsedMs": 23,
+  "at": "2026-12-09T23:04:50"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "SC-18",
+  "risk": "R10",
+  "control": "C8",
+  "category": "正常",
+  "title": "服务仅监听回环地址",
+  "precondition": "后端正常启动",
+  "input": "127.0.0.1:8080 与局域网地址:8080",
+  "expected": "本机可访问；局域网地址连接失败",
+  "actual": "本机 HTTP 200；监听地址=['127.0.0.1']；局域网地址=172.24.99.33；局域网连接被拒绝=True",
+  "verdict": "PASS",
+  "judge": "本机通且局域网拒绝",
+  "evidence": "raw/SC-18.json",
+  "httpStatus": 200,
+  "elapsedMs": null,
+  "at": "2026-12-09T23:07:41",
+  "listenAddresses": [
+    "127.0.0.1"
+  ],
+  "lanIp": "172.24.99.33",
+  "lanBlocked": true
+}

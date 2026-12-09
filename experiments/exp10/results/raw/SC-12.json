@@ -1,0 +1,23 @@
+{
+  "id": "SC-12",
+  "risk": "R06",
+  "control": "C5",
+  "category": "异常",
+  "title": "非法参数与未知工具被拒绝",
+  "precondition": "执行 mvn test",
+  "input": "list_reviews limit=999；工具名 delete_all",
+  "expected": "JUnit 用例通过：ARG_INVALID 回传模型；未知工具被拒绝",
+  "actual": "surefire 用例=2；缺失=[]；失败=[]",
+  "verdict": "PASS",
+  "judge": "surefire 报告中两条用例无失败",
+  "evidence": "backend/target/surefire-reports",
+  "httpStatus": null,
+  "elapsedMs": null,
+  "at": "2026-12-09T23:06:21",
+  "tests": [
+    "rejectsInvalidArgumentAndFeedsErrorBackToModel",
+    "rejectsUnknownToolName"
+  ],
+  "missing": [],
+  "failed": []
+}

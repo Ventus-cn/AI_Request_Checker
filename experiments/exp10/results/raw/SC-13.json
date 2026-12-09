@@ -1,0 +1,26 @@
+{
+  "id": "SC-13",
+  "risk": "R08",
+  "control": "C6",
+  "category": "异常",
+  "title": "超过频率上限返回 429",
+  "precondition": "距本窗口其他 POST 请求结束不超过 60 秒；限流 30 次/窗口",
+  "input": "连续 POST /api/reviews",
+  "expected": "出现 HTTP 429；错误信息包含“请求过于频繁”；带 Retry-After",
+  "actual": "共 29 次请求；状态序列尾部 [400, 400, 429]；error=请求过于频繁：每 60 秒最多 30 次，请稍后重试。",
+  "verdict": "PASS",
+  "judge": "至少一次 429 且提示匹配",
+  "evidence": "raw/SC-13.json",
+  "httpStatus": 429,
+  "elapsedMs": 246,
+  "at": "2026-12-09T23:07:41",
+  "attempts": 29,
+  "statuses": [
+    400,
+    400,
+    400,
+    400,
+    400,
+    429
+  ]
+}

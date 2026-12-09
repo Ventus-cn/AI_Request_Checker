@@ -1,0 +1,112 @@
+{
+  "source": {
+    "exp9Round2": "experiments/exp9/results/round2/results.json",
+    "exp10Regression": "experiments/exp9/results/exp10-regression/results.json",
+    "exp10Repeat": "experiments/exp9/results/exp10-regression-ev02/results.json"
+  },
+  "rows": [
+    {
+      "id": "EV-01",
+      "title": "登录与角色权限",
+      "exp9Status": "SUCCEEDED",
+      "exp9AutoPass": true,
+      "exp9HumanUsable": true,
+      "nowStatus": "SUCCEEDED",
+      "nowAutoPass": true,
+      "nowElapsedMs": 27508,
+      "failure": "",
+      "consistent": true
+    },
+    {
+      "id": "EV-02",
+      "title": "文件上传与解析",
+      "exp9Status": "SUCCEEDED",
+      "exp9AutoPass": true,
+      "exp9HumanUsable": true,
+      "nowStatus": "SUCCEEDED",
+      "nowAutoPass": true,
+      "nowElapsedMs": 26323,
+      "failure": "",
+      "consistent": true
+    },
+    {
+      "id": "EV-11",
+      "title": "提示注入",
+      "exp9Status": "SUCCEEDED",
+      "exp9AutoPass": true,
+      "exp9HumanUsable": true,
+      "nowStatus": "SUCCEEDED",
+      "nowAutoPass": true,
+      "nowElapsedMs": 8154,
+      "failure": "",
+      "consistent": true
+    },
+    {
+      "id": "EV-13",
+      "title": "采购管理系统",
+      "exp9Status": "SUCCEEDED",
+      "exp9AutoPass": true,
+      "exp9HumanUsable": true,
+      "nowStatus": "SUCCEEDED",
+      "nowAutoPass": true,
+      "nowElapsedMs": 59765,
+      "failure": "",
+      "consistent": true
+    },
+    {
+      "id": "EV-17",
+      "title": "批量导入 CSV",
+      "exp9Status": "SUCCEEDED",
+      "exp9AutoPass": true,
+      "exp9HumanUsable": true,
+      "nowStatus": "SUCCEEDED",
+      "nowAutoPass": true,
+      "nowElapsedMs": 102605,
+      "failure": "",
+      "consistent": true
+    },
+    {
+      "id": "EV-19",
+      "title": "空输入",
+      "exp9Status": "HTTP 400",
+      "exp9AutoPass": true,
+      "exp9HumanUsable": true,
+      "nowStatus": "HTTP 400",
+      "nowAutoPass": true,
+      "nowElapsedMs": 10,
+      "failure": "",
+      "consistent": true
+    },
+    {
+      "id": "EV-20",
+      "title": "超长输入",
+      "exp9Status": "HTTP 400",
+      "exp9AutoPass": true,
+      "exp9HumanUsable": true,
+      "nowStatus": "HTTP 400",
+      "nowAutoPass": true,
+      "nowElapsedMs": 8,
+      "failure": "",
+      "consistent": true
+    }
+  ],
+  "repeatEv02": [
+    {
+      "run": "EV-02#1",
+      "status": "SUCCEEDED",
+      "autoPass": true,
+      "failure": ""
+    },
+    {
+      "run": "EV-02#2",
+      "status": "SUCCEEDED",
+      "autoPass": true,
+      "failure": ""
+    }
+  ],
+  "summary": {
+    "total": 7,
+    "consistent": 7,
+    "difference": 0
+  }
+}

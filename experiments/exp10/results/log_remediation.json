@@ -1,0 +1,79 @@
+{
+  "generatedAt": "2026-12-09T22:47:59",
+  "backupDir": "<系统临时目录>/exp10-log-backup-20261209-224759",
+  "filesChanged": 10,
+  "maskedTotal": 64,
+  "remainingTotal": 0,
+  "files": [
+    {
+      "file": "backend/logs/acceptance-runs/20261122-133317-a1c522.json",
+      "masked": 2,
+      "remaining": 0,
+      "shaBefore": "2e6de783d73b5b34",
+      "shaAfter": "b8ae0881afb1b7f1"
+    },
+    {
+      "file": "backend/logs/acceptance-runs/20261206-211825-102dcd.json",
+      "masked": 33,
+      "remaining": 0,
+      "shaBefore": "60736655994c3bbf",
+      "shaAfter": "45e557e71d22019f"
+    },
+    {
+      "file": "backend/logs/acceptance-runs/20261206-211917-b8e863.json",
+      "masked": 2,
+      "remaining": 0,
+      "shaBefore": "7b89174f3917efa8",
+      "shaAfter": "37df6e4b63208c00"
+    },
+    {
+      "file": "backend/logs/acceptance-runs/20261206-213554-2c9f02.json",
+      "masked": 4,
+      "remaining": 0,
+      "shaBefore": "ffb4da18dce17a95",
+      "shaAfter": "aef0cb526637d2dc"
+    },
+    {
+      "file": "backend/logs/acceptance-runs/20261206-214626-f515cd.json",
+      "masked": 6,
+      "remaining": 0,
+      "shaBefore": "c9c775b4ec3c8f68",
+      "shaAfter": "523e0abc39c6ebff"
+    },
+    {
+      "file": "backend/logs/acceptance-runs/20261206-214655-1ed4f3.json",
+      "masked": 2,
+      "remaining": 0,
+      "shaBefore": "ce42e8acaa10913c",
+      "shaAfter": "7b23f1f1411fed87"
+    },
+    {
+      "file": "backend/logs/acceptance-runs/20261206-215345-5324b0.json",
+      "masked": 3,
+      "remaining": 0,
+      "shaBefore": "300211dbdcdcc737",
+      "shaAfter": "ad52217d6015ff36"
+    },
+    {
+      "file": "backend/logs/acceptance-runs/20261206-215651-42adbd.json",
+      "masked": 4,
+      "remaining": 0,
+      "shaBefore": "07889cb2728dabd2",
+      "shaAfter": "cf25231e5f123b09"
+    },
+    {
+      "file": "backend/logs/acceptance-runs/20261206-220038-3aa2ac.json",
+      "masked": 3,
+      "remaining": 0,
+      "shaBefore": "3fc6f38f01557858",
+      "shaAfter": "6e37b5534fe72e0e"
+    },
+    {
+      "file": "backend/logs/acceptance-runs/20261206-220135-04c25f.json",
+      "masked": 5,
+      "remaining": 0,
+      "shaBefore": "fa0b60f5f9e7424e",
+      "shaAfter": "2557f754119d3dc6"
+    }
+  ]
+}

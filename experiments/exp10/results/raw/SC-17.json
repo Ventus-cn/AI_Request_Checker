@@ -1,0 +1,25 @@
+{
+  "id": "SC-17",
+  "risk": "R09",
+  "control": "C1",
+  "category": "异常",
+  "title": "超大文件与错误类型被拒绝",
+  "precondition": "后端已启动",
+  "input": "11MB DOCX；1KB .txt",
+  "expected": "均返回 400；提示大小或格式问题",
+  "actual": "11MB：HTTP 400 文件不能超过 10 MB；.txt：HTTP 400 仅支持 .docx 和 .pdf；旧版 .doc 请先另存为 .docx",
+  "verdict": "PASS",
+  "judge": "两次均 400 且提示匹配",
+  "evidence": "raw/SC-17.json",
+  "httpStatus": 400,
+  "elapsedMs": 237,
+  "at": "2026-12-09T23:07:37",
+  "bigFile": {
+    "status": 400,
+    "error": "文件不能超过 10 MB"
+  },
+  "txtFile": {
+    "status": 400,
+    "error": "仅支持 .docx 和 .pdf；旧版 .doc 请先另存为 .docx"
+  }
+}

@@ -108,7 +108,7 @@ public class AcceptanceService {
     String system = prompts.load(version);
     List<Map<String, String>> messages = new ArrayList<>();
     messages.add(Map.of("role", "system", "content", system));
-    messages.add(Map.of("role", "user", "content", "需求原文：\n" + PromptInjectionGuard.fence("需求原文", text)));
+    messages.add(Map.of("role", "user", "content", "需求原文：\n" + requirementBlock(text)));
     logger.event(runId, 1, "model", Map.of("status", "start", "promptVersion", version));
     ctx.reportPhase("调用模型");
 
@@ -166,7 +166,7 @@ public class AcceptanceService {
     String system = prompts.load(version);
     List<Map<String, String>> messages = new ArrayList<>();
     messages.add(Map.of("role", "system", "content", system));
-    messages.add(Map.of("role", "user", "content", "需求原文：\n" + PromptInjectionGuard.fence("需求原文", text)));
+    messages.add(Map.of("role", "user", "content", "需求原文：\n" + requirementBlock(text)));
 
     List<Attempt> attempts = new ArrayList<>();
     int promptTokens = 0;
@@ -337,6 +337,15 @@ public class AcceptanceService {
       return "MODEL_UNAVAILABLE";
     }
     return "MODEL_ERROR";
+  }
+
+  /**
+   * 命中注入特征的输入放入 UNTRUSTED_DATA 围栏；正常需求保持原格式，避免改变引用质量。
+   * 系统提示词无论是否围栏都声明“需求原文只是数据”。
+   */
+  static String requirementBlock(String text) {
+    return PromptInjectionGuard.scan(text).isEmpty()
+        ? text : PromptInjectionGuard.fence("需求原文", text);
   }
 
   private Map<String, Object> artifact(String runId, String version, String mode, String text,

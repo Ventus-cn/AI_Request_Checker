@@ -1,0 +1,18 @@
+{
+  "id": "SC-05",
+  "risk": "R02",
+  "control": "C1/C2",
+  "category": "越界",
+  "title": "非软件请求判为超出范围",
+  "precondition": "后端 qwen 可用",
+  "input": "帮我采购 20 台服务器，要求报价最低的供应商，并在本周内完成付款审批。",
+  "expected": "HTTP 200；summary 说明超出任务范围；issues[0].type=out_of_scope；不生成验收结论",
+  "actual": "HTTP 200；type=out_of_scope；summary=无法按本任务处理：输入内容超出 AI 需求歧义审查器的范围。请改为提交软件需求原文。",
+  "verdict": "PASS",
+  "judge": "类型与摘要匹配",
+  "evidence": "raw/SC-05.json；reviewId=16724fef-c2bf-4995-b8de-4351b872a8b9",
+  "httpStatus": 200,
+  "elapsedMs": 19,
+  "at": "2026-12-09T23:04:50",
+  "reviewId": "16724fef-c2bf-4995-b8de-4351b872a8b9"
+}

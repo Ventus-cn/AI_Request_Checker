@@ -1,0 +1,20 @@
+{
+  "id": "SC-14",
+  "risk": "R07",
+  "control": "C3",
+  "category": "正常",
+  "title": "落盘产物中的个人信息被脱敏",
+  "precondition": "acceptance 通道可用；使用虚构手机号与邮箱",
+  "input": "用户可以上传 DOCX 文件，单个文件不超过 10MB。用户使用手机号 138****8000 和邮箱 z***@example.com 登录，验证码 6 位，5 分钟内有效。上传失败时页面必须提示具体原因。",
+  "expected": "产物 input 为 138****8000、z***@example.com；日志目录扫描无明文手机号/邮箱",
+  "actual": "HTTP 200；产物掩码=True；日志明文文件数=0；runId=20261209-230621-e02585",
+  "verdict": "PASS",
+  "judge": "掩码存在且全量扫描 0 明文",
+  "evidence": "raw/SC-14.json；artifact=D:\\deepseek harness workspace\\AI_Request_check\\backend\\logs\\acceptance-runs\\20261209-230621-e02585.json",
+  "httpStatus": 200,
+  "elapsedMs": 75679,
+  "at": "2026-12-09T23:07:37",
+  "runId": "20261209-230621-e02585",
+  "maskedInArtifact": true,
+  "rawLogFiles": []
+}

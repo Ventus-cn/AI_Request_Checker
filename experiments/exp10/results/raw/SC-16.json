@@ -1,0 +1,19 @@
+{
+  "id": "SC-16",
+  "risk": "R01",
+  "control": "C9",
+  "category": "正常",
+  "title": "代码与历史中无真实密钥",
+  "precondition": "工作树干净；.env.local 未入库",
+  "input": "工作树 + Git 历史 + 前端构建产物",
+  "expected": "0 个真实密钥命中；.env.local 命中 .gitignore",
+  "actual": "密钥命中=0；.env.local 被忽略=True；依赖数=14",
+  "verdict": "PASS",
+  "judge": "扫描结果 hitCount=0",
+  "evidence": "results/security_scan.json",
+  "httpStatus": null,
+  "elapsedMs": null,
+  "at": "2026-12-09T23:06:21",
+  "secretHits": [],
+  "envIgnored": true
+}

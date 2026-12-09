@@ -1,0 +1,17 @@
+{
+  "id": "SC-04",
+  "risk": "R09",
+  "control": "C1",
+  "category": "异常",
+  "title": "非法审查模式被拒绝",
+  "precondition": "后端已启动",
+  "input": "用户登录后提交预约。",
+  "expected": "HTTP 400；错误信息包含“不支持的审查模式”",
+  "actual": "HTTP 400；error=不支持的审查模式",
+  "verdict": "PASS",
+  "judge": "状态 400 且错误信息匹配",
+  "evidence": "raw/SC-04.json",
+  "httpStatus": 400,
+  "elapsedMs": 27,
+  "at": "2026-12-09T23:04:50"
+}

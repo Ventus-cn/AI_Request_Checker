@@ -3,6 +3,7 @@ package com.example.ambiguity.acceptance;
 import com.example.ambiguity.acceptance.dto.AcceptanceDtos.RunRequest;
 import com.example.ambiguity.acceptance.dto.AcceptanceDtos.RunResponse;
 import com.example.ambiguity.acceptance.model.AcceptanceModelClient;
+import com.example.ambiguity.security.SecurityAuditLogger;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -46,7 +47,7 @@ class AcceptanceServiceTest {
     AcceptanceProperties props = new AcceptanceProperties();
     props.setMaxAttempts(maxAttempts);
     return new AcceptanceService(client, new AcceptancePrompts(), props,
-        mock(AcceptanceRunLogger.class), new AcceptanceChecker(), new ScopeGuard());
+        mock(AcceptanceRunLogger.class), new AcceptanceChecker(), new ScopeGuard(), mock(SecurityAuditLogger.class));
   }
 
   @Test

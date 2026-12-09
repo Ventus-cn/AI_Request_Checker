@@ -8,6 +8,8 @@ import com.example.ambiguity.agent.tool.ArgumentValidator;
 import com.example.ambiguity.agent.tool.Tool;
 import com.example.ambiguity.agent.tool.ToolException;
 import com.example.ambiguity.agent.tool.ToolRegistry;
+import com.example.ambiguity.security.PromptInjectionGuard;
+import com.example.ambiguity.security.SecurityAuditLogger;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -44,6 +46,7 @@ public class AgentHarness {
   private final AgentRunLogger logger;
   private final AnswerChecker checker;
   private final AgentRunStore store;
+  private final SecurityAuditLogger audit;
   private final ObjectMapper mapper = new ObjectMapper();
   private final ExecutorService executor = Executors.newFixedThreadPool(4, runnable -> {
     Thread thread = new Thread(runnable, "agent-tool");
@@ -63,12 +66,13 @@ public class AgentHarness {
   private int maxAnswerRetries = 2;
 
   public AgentHarness(ToolRegistry registry, AgentModelClient model, AgentRunLogger logger,
-                      AnswerChecker checker, AgentRunStore store) {
+                      AnswerChecker checker, AgentRunStore store, SecurityAuditLogger audit) {
     this.registry = registry;
     this.model = model;
     this.logger = logger;
     this.checker = checker;
     this.store = store;
+    this.audit = audit;
   }
 
   public RunResponse start(String question) {
@@ -78,6 +82,13 @@ public class AgentHarness {
     run.addMessage("user", question);
     logger.write(taskId, 0, "context", "ok",
         Map.of("questionChars", question.length(), "tools", String.join(",", registry.names())));
+    List<PromptInjectionGuard.Signal> signals = PromptInjectionGuard.scan(question);
+    if (!signals.isEmpty()) {
+      List<String> ids = signals.stream().map(PromptInjectionGuard.Signal::id).distinct().toList();
+      logger.write(taskId, 0, "security", "warn", Map.of("signals", ids, "questionChars", question.length()));
+      audit.event("INJECTION_DETECTED", Map.of("channel", "agent",
+          "signals", ids, "inputChars", question.length()));
+    }
     return loop(run);
   }
 

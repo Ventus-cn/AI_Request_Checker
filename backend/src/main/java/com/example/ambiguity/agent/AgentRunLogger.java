@@ -1,5 +1,6 @@
 package com.example.ambiguity.agent;
 
+import com.example.ambiguity.security.SensitiveDataMasker;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -36,7 +37,12 @@ public class AgentRunLogger {
     row.put("step", step);
     row.put("phase", phase);
     row.put("status", status);
-    if (extra != null) row.putAll(extra);
+    if (extra != null) {
+      for (Map.Entry<String, Object> entry : extra.entrySet()) {
+        Object value = entry.getValue();
+        row.put(entry.getKey(), value instanceof String text ? SensitiveDataMasker.maskText(text) : value);
+      }
+    }
     try {
       Path dir = Path.of(directory);
       Files.createDirectories(dir);
@@ -48,7 +54,7 @@ public class AgentRunLogger {
   }
 
   public static String brief(Object value, int max) {
-    String text = value == null ? "" : String.valueOf(value).replaceAll("\\s+", " ");
+    String text = SensitiveDataMasker.maskText(value == null ? "" : String.valueOf(value).replaceAll("\\s+", " "));
     return text.length() <= max ? text : text.substring(0, max) + "…";
   }
 

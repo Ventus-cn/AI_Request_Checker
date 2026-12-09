@@ -2,6 +2,9 @@ package com.example.ambiguity.acceptance;
 
 import com.example.ambiguity.acceptance.dto.AcceptanceDtos.*;
 import com.example.ambiguity.acceptance.model.AcceptanceModelClient;
+import com.example.ambiguity.security.PromptInjectionGuard;
+import com.example.ambiguity.security.SecurityAuditLogger;
+import com.example.ambiguity.security.SensitiveDataMasker;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
@@ -29,17 +32,19 @@ public class AcceptanceService {
   private final AcceptanceRunLogger logger;
   private final AcceptanceChecker checker;
   private final ScopeGuard scopeGuard;
+  private final SecurityAuditLogger audit;
   private final ObjectMapper mapper = new ObjectMapper();
 
   public AcceptanceService(AcceptanceModelClient modelClient, AcceptancePrompts prompts,
                            AcceptanceProperties props, AcceptanceRunLogger logger,
-                           AcceptanceChecker checker, ScopeGuard scopeGuard) {
+                           AcceptanceChecker checker, ScopeGuard scopeGuard, SecurityAuditLogger audit) {
     this.modelClient = modelClient;
     this.prompts = prompts;
     this.props = props;
     this.logger = logger;
     this.checker = checker;
     this.scopeGuard = scopeGuard;
+    this.audit = audit;
   }
 
   public String modelName() {
@@ -69,6 +74,15 @@ public class AcceptanceService {
         "taskId", ctx.taskId() == null ? "" : ctx.taskId()
     ));
 
+    List<PromptInjectionGuard.Signal> signals = PromptInjectionGuard.scan(text);
+    if (!signals.isEmpty()) {
+      List<String> ids = signals.stream().map(PromptInjectionGuard.Signal::id).distinct().toList();
+      logger.event(runId, 0, "security", Map.of("type", "INJECTION_DETECTED",
+          "signals", ids, "inputChars", text.length()));
+      audit.event("INJECTION_DETECTED", Map.of("channel", "acceptance",
+          "signals", ids, "inputChars", text.length()));
+    }
+
     if (ctx.isCancelled()) {
       logger.event(runId, 0, "cancel", Map.of("status", "CANCELLED", "stage", "before-start"));
       return cancelled(runId, version, rule, 0, started, 0, 0);
@@ -94,7 +108,7 @@ public class AcceptanceService {
     String system = prompts.load(version);
     List<Map<String, String>> messages = new ArrayList<>();
     messages.add(Map.of("role", "system", "content", system));
-    messages.add(Map.of("role", "user", "content", "需求原文：\n" + text));
+    messages.add(Map.of("role", "user", "content", "需求原文：\n" + PromptInjectionGuard.fence("需求原文", text)));
     logger.event(runId, 1, "model", Map.of("status", "start", "promptVersion", version));
     ctx.reportPhase("调用模型");
 
@@ -152,7 +166,7 @@ public class AcceptanceService {
     String system = prompts.load(version);
     List<Map<String, String>> messages = new ArrayList<>();
     messages.add(Map.of("role", "system", "content", system));
-    messages.add(Map.of("role", "user", "content", "需求原文：\n" + text));
+    messages.add(Map.of("role", "user", "content", "需求原文：\n" + PromptInjectionGuard.fence("需求原文", text)));
 
     List<Attempt> attempts = new ArrayList<>();
     int promptTokens = 0;
@@ -337,8 +351,10 @@ public class AcceptanceService {
     data.put("promptTokens", promptTokens);
     data.put("completionTokens", completionTokens);
     data.put("attempts", attemptCount);
+    SensitiveDataMasker.Result masked = SensitiveDataMasker.mask(text);
     data.put("inputChars", text.length());
-    data.put("input", text);
+    data.put("input", masked.text());
+    data.put("redactions", masked.count());
     data.put("report", report);
     data.put("checks", checks);
     List<Map<String, Object>> rawAttempts = new ArrayList<>();

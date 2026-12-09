@@ -1,5 +1,6 @@
 package com.example.ambiguity.acceptance;
 
+import com.example.ambiguity.security.SensitiveDataMasker;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -26,7 +27,10 @@ public class AcceptanceRunLogger {
     row.put("ts", OffsetDateTime.now().toString());
     row.put("attempt", attempt);
     row.put("phase", phase);
-    row.putAll(fields);
+    for (Map.Entry<String, Object> entry : fields.entrySet()) {
+      Object value = entry.getValue();
+      row.put(entry.getKey(), value instanceof String text ? SensitiveDataMasker.maskText(text) : value);
+    }
     try {
       append(Path.of(logDir, runId + ".jsonl"), mapper.writeValueAsString(row) + System.lineSeparator());
     } catch (Exception ignored) {

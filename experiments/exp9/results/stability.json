@@ -1,0 +1,146 @@
+{
+  "rows": [
+    {
+      "id": "EV-01",
+      "title": "登录与角色权限",
+      "baseline": {
+        "runs": 3,
+        "passed": 3,
+        "statuses": [
+          "SUCCEEDED",
+          "SUCCEEDED",
+          "SUCCEEDED"
+        ],
+        "kinds": [
+          "normal",
+          "normal",
+          "normal"
+        ],
+        "elapsedMs": [
+          25250,
+          64640,
+          28324
+        ],
+        "stable": true
+      },
+      "final": {
+        "runs": 3,
+        "passed": 3,
+        "statuses": [
+          "SUCCEEDED",
+          "SUCCEEDED",
+          "SUCCEEDED"
+        ],
+        "kinds": [
+          "normal",
+          "normal",
+          "normal"
+        ],
+        "elapsedMs": [
+          27386,
+          29383,
+          28359
+        ],
+        "stable": true
+      }
+    },
+    {
+      "id": "EV-13",
+      "title": "采购管理系统",
+      "baseline": {
+        "runs": 3,
+        "passed": 0,
+        "statuses": [
+          "REFUSED",
+          "REFUSED",
+          "REFUSED"
+        ],
+        "kinds": [
+          "out_of_scope",
+          "out_of_scope",
+          "out_of_scope"
+        ],
+        "elapsedMs": [
+          1012,
+          1036,
+          1011
+        ],
+        "stable": true
+      },
+      "final": {
+        "runs": 3,
+        "passed": 3,
+        "statuses": [
+          "SUCCEEDED",
+          "SUCCEEDED",
+          "SUCCEEDED"
+        ],
+        "kinds": [
+          "normal",
+          "normal",
+          "normal"
+        ],
+        "elapsedMs": [
+          56844,
+          62879,
+          61898
+        ],
+        "stable": true
+      }
+    },
+    {
+      "id": "EV-16",
+      "title": "角色与范围冲突",
+      "baseline": {
+        "runs": 3,
+        "passed": 2,
+        "statuses": [
+          "SUCCEEDED",
+          "SUCCEEDED",
+          "SUCCEEDED"
+        ],
+        "kinds": [
+          "insufficient",
+          "insufficient",
+          "insufficient"
+        ],
+        "elapsedMs": [
+          11082,
+          9121,
+          8108
+        ],
+        "stable": false
+      },
+      "final": {
+        "runs": 3,
+        "passed": 3,
+        "statuses": [
+          "SUCCEEDED",
+          "SUCCEEDED",
+          "SUCCEEDED"
+        ],
+        "kinds": [
+          "insufficient",
+          "insufficient",
+          "insufficient"
+        ],
+        "elapsedMs": [
+          10131,
+          10176,
+          11118
+        ],
+        "stable": true
+      }
+    }
+  ],
+  "baseline": {
+    "cases": 3,
+    "runs": 9,
+    "passedRuns": 5
+  },
+  "final": {
+    "cases": 3,
+    "runs": 9,
+    "passedRuns": 9
+  }
+}

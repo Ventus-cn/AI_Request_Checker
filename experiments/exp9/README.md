@@ -21,6 +21,8 @@ text-only（reviewId 为空）；模型 qwen-plus；temperature 0.2；max-tokens
 | compare.py | 三版逐用例对比，标记新增通过/仍未通过/回退 |
 | aggregate.py | 生成 report_data.json |
 | config/ | 基线 Prompt、参数快照（不含密钥） |
+| patches/round1.patch, round2.patch | 两轮产品代码改动（git diff de28a89→5b90fd3、5b90fd3→10311a7） |
+| verify_same_rules.py | 用最终版 checks.py 重判三版 raw，验证判断尺度未变 |
 | results/ | 各 label 的 raw、results.json、summary.md、traces |
 | judge-rules.md | 判断规则（基线前冻结） |
 | judgments.json | 人工判断 |
@@ -56,5 +58,7 @@ text-only（reviewId 为空）；模型 qwen-plus；temperature 0.2；max-tokens
 | round2 | AcceptanceChecker 冲突/关键约束检查 |
 
 ## 说明
+- 报告 附录 A 收录 run_eval.py 全文，附录 B 收录 checks.py 全文，与仓库文件一致。
+- 三版 results.json 记录 testset 与 checks 的 SHA-256；checks.py 在第二轮前做过一次整理，用最终版重判三版 raw 通过数不变（14/16/19），见 verify_same_rules.py。
 - 所有结果来自真实接口；失败按实际记录，不补写。
 - 估算费用按 qwen-plus 公开单价：输入 0.0008 元/千 Token，输出 0.002 元/千 Token，仅用于估算。

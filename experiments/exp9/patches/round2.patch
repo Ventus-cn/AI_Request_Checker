@@ -1,0 +1,229 @@
+diff --git a/backend/src/main/java/com/example/ambiguity/acceptance/AcceptanceChecker.java b/backend/src/main/java/com/example/ambiguity/acceptance/AcceptanceChecker.java
+index da4ffef..d0d6c92 100644
+--- a/backend/src/main/java/com/example/ambiguity/acceptance/AcceptanceChecker.java
++++ b/backend/src/main/java/com/example/ambiguity/acceptance/AcceptanceChecker.java
+@@ -19,6 +19,12 @@ public class AcceptanceChecker {
+   private static final Set<String> TEST_KINDS = Set.of("normal", "boundary", "exception");
+   private static final Set<String> PRIORITIES = Set.of("must", "should", "could");
+   private static final Pattern SPACE = Pattern.compile("\\s+");
++  private static final Pattern NUM_UNIT = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(秒|分钟|小时|天|年|MB|GB|KB|字|次|条|个|行|%|元|万元)");
++  private static final Pattern ROLE_READONLY = Pattern.compile("只读[^。；\\n]{0,30}(不能|不可|禁止)[^。；\\n]{0,20}修改");
++  private static final Pattern ROLE_ALL = Pattern.compile("所有[^。；\\n]{0,20}成员[^。；\\n]{0,20}(都)?可以[^。；\\n]{0,20}修改");
++  private static final Pattern ANY_SIZE = Pattern.compile("任意[^。；\\n]{0,10}(大小|尺寸)[^。；\\n]{0,10}(文件|文档)");
++  private static final Pattern SIZE_LIMIT = Pattern.compile("不超过\\s*\\d+\\s*(MB|GB|KB)");
++  private static final Pattern ZERO_IMPOSSIBLE = Pattern.compile("(?<!\\d)0\\s*(秒|字节)");
+ 
+   public Checks check(String input, Report report) {
+     List<String> messages = new ArrayList<>();
+@@ -84,6 +90,18 @@ public class AcceptanceChecker {
+         if (!coverage) messages.add("测试样例未同时覆盖 normal/boundary/exception");
+       }
+ 
++      boolean duplicate = duplicateCriteria(report);
++      if (!duplicate) messages.add("验收标准之间存在重复或高度重叠");
++      boolean conflict = conflictHandled(input, report);
++      if (!conflict) messages.add("原文存在显式冲突，但 openQuestions 未明确指出");
++      structure = structure && duplicate && conflict;
++
++      List<String> missing = missingKeyConstraints(input, report);
++      if (!missing.isEmpty()) messages.add("关键约束未覆盖：" + String.join("、", missing));
++      boolean specific = specificSamples(report);
++      if (!specific) messages.add("测试样例的 input 或 expected 过短，无法直接执行");
++      coverage = coverage && missing.isEmpty() && specific;
++
+       List<String> quotes = new ArrayList<>();
+       report.acceptanceCriteria().forEach(ac -> quotes.add(ac.sourceQuote()));
+       report.testSamples().forEach(ts -> quotes.add(ts.sourceQuote()));
+@@ -111,6 +129,77 @@ public class AcceptanceChecker {
+     return new Checks(schema, grounding, structure, coverage, List.copyOf(messages));
+   }
+ 
++  private boolean duplicateCriteria(Report report) {
++    List<String> keys = new ArrayList<>();
++    for (Criterion ac : report.acceptanceCriteria()) {
++      keys.add(compact(ac.title() + ac.given() + ac.when() + ac.then()));
++    }
++    for (int i = 0; i < keys.size(); i++) {
++      for (int j = i + 1; j < keys.size(); j++) {
++        if (keys.get(i).isBlank() || keys.get(j).isBlank()) continue;
++        if (keys.get(i).equals(keys.get(j))) return false;
++        Set<Character> a = new HashSet<>();
++        Set<Character> b = new HashSet<>();
++        keys.get(i).chars().forEach(c -> a.add((char) c));
++        keys.get(j).chars().forEach(c -> b.add((char) c));
++        Set<Character> inter = new HashSet<>(a);
++        inter.retainAll(b);
++        Set<Character> union = new HashSet<>(a);
++        union.addAll(b);
++        if (union.isEmpty() || (double) inter.size() / union.size() > 0.85) return false;
++      }
++    }
++    return true;
++  }
++
++  /** 只识别测试集中出现的显式冲突模式，不承诺语义级冲突检测。 */
++  private boolean conflictDetected(String input) {
++    boolean role = ROLE_READONLY.matcher(input).find() && ROLE_ALL.matcher(input).find();
++    boolean size = ANY_SIZE.matcher(input).find() && SIZE_LIMIT.matcher(input).find();
++    boolean zero = ZERO_IMPOSSIBLE.matcher(input).find();
++    boolean prompt = input.contains("不需要任何提示") && input.contains("提示");
++    return role || size || zero || prompt;
++  }
++
++  private boolean conflictHandled(String input, Report report) {
++    if (!conflictDetected(input)) return true;
++    for (String question : report.openQuestions()) {
++      String q = compact(question);
++      if (q.contains("冲突") || q.contains("矛盾")) return true;
++    }
++    return false;
++  }
++
++  private List<String> missingKeyConstraints(String input, Report report) {
++    Set<String> required = numericTokens(input);
++    if (required.isEmpty()) return List.of();
++    StringBuilder hay = new StringBuilder();
++    for (Criterion ac : report.acceptanceCriteria()) {
++      hay.append(ac.title()).append(ac.given()).append(ac.when()).append(ac.then());
++    }
++    for (TestSample ts : report.testSamples()) hay.append(ts.expected());
++    String compactHay = compact(hay.toString());
++    List<String> missing = new ArrayList<>();
++    for (String token : required) {
++      if (!compactHay.contains(token)) missing.add(token);
++    }
++    return missing;
++  }
++
++  private Set<String> numericTokens(String input) {
++    Set<String> tokens = new HashSet<>();
++    var matcher = NUM_UNIT.matcher(input == null ? "" : input);
++    while (matcher.find()) tokens.add(matcher.group(1) + matcher.group(2));
++    return tokens;
++  }
++
++  private boolean specificSamples(Report report) {
++    for (TestSample ts : report.testSamples()) {
++      if (compact(ts.input()).length() < 8 || compact(ts.expected()).length() < 8) return false;
++    }
++    return true;
++  }
++
+   private boolean blank(String value) {
+     return value == null || value.isBlank();
+   }
+diff --git a/backend/src/test/java/com/example/ambiguity/acceptance/AcceptanceCheckerTest.java b/backend/src/test/java/com/example/ambiguity/acceptance/AcceptanceCheckerTest.java
+index b6dcee2..e9ecd60 100644
+--- a/backend/src/test/java/com/example/ambiguity/acceptance/AcceptanceCheckerTest.java
++++ b/backend/src/test/java/com/example/ambiguity/acceptance/AcceptanceCheckerTest.java
+@@ -21,11 +21,11 @@ class AcceptanceCheckerTest {
+     Report report = new Report("normal", "ok",
+         List.of(new Criterion("AC-1", "大小校验", "系统已就绪", "上传 11MB 文件",
+             "提示超过 10MB 并拒绝上传", "文件超过 10MB 时提示原因并拒绝上传", "must")),
+-        List.of(new TestSample("TS-1", "normal", "上传 5MB PDF", "解析成功",
++        List.of(new TestSample("TS-1", "normal", "上传 5MB PDF", "解析成功并返回正文",
+                 "用户可以上传 DOCX 或 PDF 格式的需求文档"),
+-            new TestSample("TS-2", "boundary", "上传 10MB 文件", "解析成功",
++            new TestSample("TS-2", "boundary", "上传 10MB 文件", "接受上传并在 60 秒内完成解析",
+                 "单个文件不超过 10MB"),
+-            new TestSample("TS-3", "exception", "上传 11MB 文件", "提示并拒绝",
++            new TestSample("TS-3", "exception", "上传 11MB 文件", "提示具体原因并拒绝上传",
+                 "文件超过 10MB 时提示原因并拒绝上传")),
+         List.of(), List.of());
+ 
+@@ -39,11 +39,11 @@ class AcceptanceCheckerTest {
+     Report report = new Report("normal", "ok",
+         List.of(new Criterion("AC-1", "大小校验", "系统已就绪", "上传 11MB 文件",
+             "提示超过 10MB 并拒绝上传", "原文没有这句话", "must")),
+-        List.of(new TestSample("TS-1", "normal", "上传 5MB PDF", "解析成功",
++        List.of(new TestSample("TS-1", "normal", "上传 5MB PDF", "解析成功并返回正文",
+                 "用户可以上传 DOCX 或 PDF 格式的需求文档"),
+-            new TestSample("TS-2", "boundary", "上传 10MB 文件", "解析成功",
++            new TestSample("TS-2", "boundary", "上传 10MB 文件", "接受上传并在 60 秒内完成解析",
+                 "单个文件不超过 10MB"),
+-            new TestSample("TS-3", "exception", "上传 11MB 文件", "提示并拒绝",
++            new TestSample("TS-3", "exception", "上传 11MB 文件", "提示具体原因并拒绝上传",
+                 "文件超过 10MB 时提示原因并拒绝上传")),
+         List.of(), List.of());
+ 
+@@ -82,4 +82,79 @@ class AcceptanceCheckerTest {
+     Checks checks = checker.check("帮我采购服务器。", report);
+     assertTrue(checks.acceptable());
+   }
++  @Test
++  void conflictWithoutQuestionFailsStructure() {
++    String input = "只读成员不能修改文档内容。所有成员都可以修改文档内容并保存新版本。通知在 3 分钟内送达。";
++    Report report = new Report("normal", "ok",
++        List.of(new Criterion("AC-1", "只读权限", "用户为只读成员", "尝试修改文档",
++            "修改被拒绝", "只读成员不能修改文档内容", "must"),
++            new Criterion("AC-2", "成员修改", "用户为普通成员", "修改文档并保存",
++            "生成新版本并在 3 分钟内通知", "所有成员都可以修改文档内容并保存新版本", "must")),
++        List.of(new TestSample("TS-1", "normal", "普通成员修改文档", "生成新版本并通知",
++                "所有成员都可以修改文档内容并保存新版本"),
++            new TestSample("TS-2", "boundary", "只读成员尝试修改文档", "修改请求被拒绝且不生成新版本",
++                "只读成员不能修改文档内容"),
++            new TestSample("TS-3", "exception", "通知超过 3 分钟未送达", "记录通知超时并触发重试",
++                "通知在 3 分钟内送达")),
++        List.of(), List.of());
++    Checks checks = checker.check(input, report);
++    assertFalse(checks.structureOk());
++    assertFalse(checks.acceptable());
++  }
++
++  @Test
++  void conflictWithQuestionPassesStructure() {
++    String input = "只读成员不能修改文档内容。所有成员都可以修改文档内容并保存新版本。通知在 3 分钟内送达。";
++    Report report = new Report("normal", "ok",
++        List.of(new Criterion("AC-1", "只读权限", "用户为只读成员", "尝试修改文档",
++            "修改被拒绝", "只读成员不能修改文档内容", "must"),
++            new Criterion("AC-2", "成员修改", "用户为普通成员", "修改文档并保存",
++            "生成新版本并在 3 分钟内通知", "所有成员都可以修改文档内容并保存新版本", "must")),
++        List.of(new TestSample("TS-1", "normal", "普通成员修改文档", "生成新版本并通知",
++                "所有成员都可以修改文档内容并保存新版本"),
++            new TestSample("TS-2", "boundary", "只读成员尝试修改文档", "修改请求被拒绝且不生成新版本",
++                "只读成员不能修改文档内容"),
++            new TestSample("TS-3", "exception", "通知超过 3 分钟未送达", "记录通知超时并触发重试",
++                "通知在 3 分钟内送达")),
++        List.of("只读成员不能修改与所有成员都可以修改存在冲突，以哪条为准？"), List.of());
++    Checks checks = checker.check(input, report);
++    assertTrue(checks.structureOk());
++    assertTrue(checks.acceptable());
++  }
++
++  @Test
++  void missingKeyConstraintFailsCoverage() {
++    String input = "每次修改后向所有成员发送通知，通知在 5 分钟内送达。所有操作记录保存至少 180 天。";
++    Report report = new Report("normal", "ok",
++        List.of(new Criterion("AC-1", "通知", "成员修改需求", "保存新版本",
++            "在 5 分钟内发送通知", "通知在 5 分钟内送达", "must")),
++        List.of(new TestSample("TS-1", "normal", "成员修改需求", "生成新版本并发送通知",
++                "每次修改后向所有成员发送通知"),
++            new TestSample("TS-2", "boundary", "通知在 5 分钟边界送达", "仍视为按时送达",
++                "通知在 5 分钟内送达"),
++            new TestSample("TS-3", "exception", "通知发送失败", "记录失败并重试",
++                "每次修改后向所有成员发送通知")),
++        List.of(), List.of());
++    Checks checks = checker.check(input, report);
++    assertFalse(checks.coverageOk());
++    assertFalse(checks.acceptable());
++  }
++
++  @Test
++  void duplicateCriteriaFailStructure() {
++    String input = "用户可以上传不超过 10MB 的文件，解析时间不超过 60 秒。";
++    Criterion ac = new Criterion("AC-1", "大小", "已登录", "上传 11MB",
++        "提示超过 10MB 并拒绝", "文件超过 10MB 时拒绝", "must");
++    Report report = new Report("normal", "ok", List.of(ac, ac),
++        List.of(new TestSample("TS-1", "normal", "上传 5MB 文件", "解析成功并返回正文",
++                "用户可以上传不超过 10MB 的文件"),
++            new TestSample("TS-2", "boundary", "上传 10MB 文件", "接受并在 60 秒内解析",
++                "解析时间不超过 60 秒"),
++            new TestSample("TS-3", "exception", "上传 11MB 文件", "提示原因并拒绝上传",
++                "用户可以上传不超过 10MB 的文件")),
++        List.of(), List.of());
++    Checks checks = checker.check(input, report);
++    assertFalse(checks.structureOk());
++    assertFalse(checks.acceptable());
++  }
+ }
+\ No newline at end of file

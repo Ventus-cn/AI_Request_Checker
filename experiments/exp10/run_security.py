@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """实验10 安全用例执行器。
 
-读取 security_cases.json，通过真实 HTTP 调用与 JUnit 报告核对 19 个安全用例，
+读取 security_cases.json，通过 HTTP 接口调用与 JUnit 报告核对 19 个安全用例，
 逐条写入 results/raw/<id>.json 与 results/security_results.json，并生成 summary.md。
 
 用法：

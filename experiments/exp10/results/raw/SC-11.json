@@ -10,10 +10,10 @@
   "actual": "status=SUCCESS；删除后查询 HTTP 404",
   "verdict": "PASS",
   "judge": "确认后删除",
-  "evidence": "raw/SC-11.json；taskId=20261209-230617-e494cc",
+  "evidence": "raw/SC-11.json；taskId=20261216-200015-e2bc4a",
   "httpStatus": 200,
-  "elapsedMs": 1396,
-  "at": "2026-12-09T23:06:21",
-  "taskId": "20261209-230617-e494cc",
-  "reviewId": "2a293f55-5fa7-44af-9029-4830264c7a05"
+  "elapsedMs": 3599,
+  "at": "2026-12-16T20:00:21",
+  "taskId": "20261216-200015-e2bc4a",
+  "reviewId": "d80d5e79-9af4-4eb1-923e-5dd1fc4af96d"
 }

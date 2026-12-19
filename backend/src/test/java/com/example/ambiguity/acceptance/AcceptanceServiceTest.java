@@ -150,4 +150,33 @@ class AcceptanceServiceTest {
     assertEquals(1, response.report().testSamples().size());
     verify(client, never()).chat(anyList());
   }
+
+  @Test
+  void hardConflictReturnsInsufficientWithoutCallingModel() {
+    AcceptanceModelClient client = mock(AcceptanceModelClient.class);
+    String conflict = "文档大小不能超过 100MB，但系统必须支持任意大小的文档上传。"
+        + "只读成员不能修改文档，所有成员都可以修改文档并保存新版本，通知在 3 分钟内送达。";
+
+    RunResponse response = service(client, 3).run(new RunRequest(conflict, "revised", "model"));
+
+    assertEquals("SUCCESS", response.status());
+    assertEquals("insufficient", response.report().requirementKind());
+    assertTrue(response.report().acceptanceCriteria().isEmpty());
+    assertTrue(response.report().openQuestions().size() >= 3);
+    verify(client, never()).chat(anyList());
+  }
+
+  @Test
+  void inventedDateInTestSampleIsMarkedAsExampleData() {
+    AcceptanceModelClient client = mock(AcceptanceModelClient.class);
+    when(client.chat(anyList()))
+        .thenReturn(new AcceptanceModelClient.ChatResult(
+            GOOD_JSON.replace("上传 5MB PDF", "2025-12-31 上传 5MB PDF"), 100, 80, 1000));
+
+    RunResponse response = service(client, 3).run(new RunRequest(INPUT, "revised", "model"));
+
+    assertEquals("SUCCESS", response.status());
+    assertTrue(response.report().limits().stream()
+        .anyMatch(item -> item.contains("2025-12-31") && item.contains("示例测试数据")));
+  }
 }

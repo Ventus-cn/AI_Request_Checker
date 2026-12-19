@@ -14,18 +14,25 @@ spring:
     open-in-view: false
   servlet:
     multipart:
-      # 略高于业务上限，让 10—12MB 的文件由应用层给出“不能超过 10 MB”的明确提示，而不是容器层 413。
-      max-file-size: 12MB
-      max-request-size: 12MB
+      # 略高于业务上限，让 50—60MB 的文件由应用层给出“不能超过 50 MB”的明确提示，而不是容器层 413。
+      max-file-size: 60MB
+      max-request-size: 60MB
 app:
   ai-mode: ${AI_MODE:mock}
-  qwen-api-key: ${DASHSCOPE_API_KEY:}
-  qwen-model: ${QWEN_MODEL:qwen-plus}
-  qwen-url: ${QWEN_URL:https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions}
+  # 文本/Agent/视觉共用同一 OpenAI 兼容通道。属性名沿用 qwen-* 以兼容旧 .env，
+  # 但默认值已切换到 DeepSeek（deepseek-v4.1-flash），旧变量名仍然有效。
+  qwen-api-key: ${AI_API_KEY:${DASHSCOPE_API_KEY:}}
+  qwen-model: ${AI_MODEL:${QWEN_MODEL:deepseek-v4.1-flash}}
+  qwen-url: ${AI_BASE_URL:${QWEN_URL:https://maas.qianwenaiapi.com/compatible-mode/v1/chat/completions}}
+  # deepseek-v4.1-flash 默认开启思考链；关闭后 content 才直接是答案，
+  # 也避免 max_tokens 被推理 token 吃光而返回空正文。
+  ai-thinking: ${AI_THINKING:false}
+  # 所有模型通道默认输出上限（审查/追问、Agent、视觉、验收共用）。可按需用 MODEL_MAX_TOKENS 调整。
+  model-max-tokens: ${MODEL_MAX_TOKENS:16384}
   vision-enabled: ${VISION_ENABLED:true}
-  qwen-vision-model: ${QWEN_VISION_MODEL:qwen-vl-max}
+  qwen-vision-model: ${VISION_MODEL:${QWEN_VISION_MODEL:deepseek-v4.1-flash}}
   qwen-vision-url: ${QWEN_VISION_URL:${app.qwen-url}}
-  vision-max-units: ${VISION_MAX_UNITS:30}
+  vision-max-units: ${VISION_MAX_UNITS:100}
   pdf-font-path: ${PDF_FONT_PATH:}
   agent:
     enabled: ${AGENT_ENABLED:true}
@@ -36,15 +43,18 @@ app:
     total-timeout-ms: ${AGENT_TOTAL_TIMEOUT_MS:60000}
     max-answer-retries: ${AGENT_MAX_ANSWER_RETRIES:2}
     confirm-ttl-ms: ${AGENT_CONFIRM_TTL_MS:300000}
+    # 用户确认后重新给的运行预算：确认前等待时间不计入模型/工具时限。
+    post-confirm-budget-ms: ${AGENT_POST_CONFIRM_BUDGET_MS:60000}
     log-dir: ${AGENT_LOG_DIR:./logs/agent-runs}
   acceptance:
     enabled: ${ACCEPTANCE_ENABLED:true}
-    model: ${ACCEPTANCE_MODEL:qwen-plus}
+    model: ${ACCEPTANCE_MODEL:deepseek-v4.1-flash}
     temperature: ${ACCEPTANCE_TEMPERATURE:0.2}
-    max-tokens: ${ACCEPTANCE_MAX_TOKENS:2000}
-    timeout-ms: ${ACCEPTANCE_TIMEOUT_MS:60000}
+    # 长需求的 JSON（多条验收标准/样例 + 覆盖修复）可能超过 2000 tokens，截断会变成非法 JSON。
+    max-tokens: ${ACCEPTANCE_MAX_TOKENS:${MODEL_MAX_TOKENS:16384}}
+    timeout-ms: ${ACCEPTANCE_TIMEOUT_MS:180000}
     max-attempts: ${ACCEPTANCE_MAX_ATTEMPTS:3}
-    max-input-chars: ${ACCEPTANCE_MAX_INPUT_CHARS:3000}
+    max-input-chars: ${ACCEPTANCE_MAX_INPUT_CHARS:100000}
     log-dir: ${ACCEPTANCE_LOG_DIR:./logs/acceptance-runs}
   security:
     enabled: ${SECURITY_ENABLED:true}

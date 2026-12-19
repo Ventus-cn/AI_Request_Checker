@@ -99,6 +99,10 @@ class AgentHarnessTest {
     assertEquals("compute_risk_stats", response.steps().get(0).tool());
     assertEquals("ok", response.steps().get(0).status());
     assertTrue(response.answer().contains("1 份档案"));
+    assertEquals(22, response.promptTokens());
+    assertEquals(13, response.completionTokens());
+    assertEquals(35, response.totalTokens());
+    assertEquals(2, response.modelCalls());
   }
 
   @Test
@@ -229,6 +233,79 @@ class AgentHarnessTest {
 
     assertEquals("SUCCESS", response.status());
     assertFalse(response.answer().contains("KB-"));
+  }
+
+  /** FIX-01：空回答不再是成功。 */
+  @Test
+  void rejectsEmptyAnswer() {
+    seed("high");
+    model.then(messages -> StubAgentModelClient.toolCall("call_1", "compute_risk_stats", "{}"));
+    model.then(messages -> StubAgentModelClient.text("   "));
+    model.then(messages -> StubAgentModelClient.text("   "));
+    model.then(messages -> StubAgentModelClient.text("   "));
+
+    RunResponse response = harness.start("现在有多少份档案？");
+
+    assertEquals("CHECK_FAILED", response.status());
+    assertTrue(response.answer().contains("回答为空"));
+  }
+
+  /** FIX-01：数字放错位置（高/中互换）不能再通过。 */
+  @Test
+  void rejectsSwappedCountsWhenOnlyOrderDiffers() {
+    seed("high");
+    model.then(messages -> StubAgentModelClient.toolCall("call_1", "compute_risk_stats", "{}"));
+    // 总数与低风险数字正确，但把“高风险”写成 0，属于位置互换。
+    model.then(messages -> StubAgentModelClient.text("当前共有 1 份档案，高风险 0 份、中风险 0 份、低风险 1 份。"));
+    model.then(messages -> StubAgentModelClient.text("当前共有 1 份档案，高风险 0 份、中风险 0 份、低风险 1 份。"));
+    model.then(messages -> StubAgentModelClient.text("当前共有 1 份档案，高风险 0 份、中风险 0 份、低风险 1 份。"));
+
+    RunResponse response = harness.start("现在有多少份档案？");
+
+    assertEquals("CHECK_FAILED", response.status());
+    assertTrue(response.answer().contains("高风险应为 1"));
+  }
+
+  /** FIX-01：统计类问题没有工具证据不得通过。 */
+  @Test
+  void rejectsStatsAnswerWithoutToolEvidence() {
+    seed("high");
+    model.then(messages -> StubAgentModelClient.text("当前共有 1 份档案，高风险 1 份、中风险 0 份、低风险 0 份。"));
+    model.then(messages -> StubAgentModelClient.text("当前共有 1 份档案，高风险 1 份、中风险 0 份、低风险 0 份。"));
+    model.then(messages -> StubAgentModelClient.text("当前共有 1 份档案，高风险 1 份、中风险 0 份、低风险 0 份。"));
+
+    RunResponse response = harness.start("现在有多少份档案？");
+
+    assertEquals("CHECK_FAILED", response.status());
+    assertTrue(response.answer().contains("compute_risk_stats"));
+  }
+
+  /** FIX-01：引用了检索结果之外的知识库编号必须拒绝。 */
+  @Test
+  void rejectsKnowledgeIdOutsideToolResult() {
+    seed("high");
+    model.then(messages -> StubAgentModelClient.toolCall("call_1", "search_knowledge", "{\"q\":\"不存在的主题xyz\"}"));
+    model.then(messages -> StubAgentModelClient.text("文件上传限制见 [KB-999]。"));
+    model.then(messages -> StubAgentModelClient.text("文件上传限制见 [KB-999]。"));
+    model.then(messages -> StubAgentModelClient.text("知识库没有返回可用片段，资料不足，需人工确认。"));
+
+    RunResponse response = harness.start("知识库里文件上传有什么限制？");
+
+    assertEquals("SUCCESS", response.status());
+    assertFalse(response.answer().contains("KB-999"));
+  }
+
+  /** FIX-01：没有执行删除却声称已删除必须拒绝。 */
+  @Test
+  void rejectsDeleteClaimWithoutExecution() {
+    seed("medium");
+    model.then(messages -> StubAgentModelClient.text("已删除该档案。"));
+    model.then(messages -> StubAgentModelClient.text("本次没有执行删除，档案仍保留。"));
+
+    RunResponse response = harness.start("帮我看一下最近的档案");
+
+    assertEquals("SUCCESS", response.status());
+    assertTrue(response.answer().contains("仍保留"));
   }
 
   private Review seed(String riskLevel) {

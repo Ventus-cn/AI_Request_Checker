@@ -13,6 +13,7 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -86,6 +87,23 @@ public class AcceptanceService {
     if (ctx.isCancelled()) {
       logger.event(runId, 0, "cancel", Map.of("status", "CANCELLED", "stage", "before-start"));
       return cancelled(runId, version, rule, 0, started, 0, 0);
+    }
+
+    // 硬冲突守卫：任意大小 vs 大小上限、0 字节/0 秒等互相排斥的约束，
+    // 在需求方确认前不生成验收标准，也不调用模型替需求方裁决。
+    if (ConflictGuard.hardConflict(text)) {
+      ctx.reportPhase("硬冲突预检");
+      Report report = ConflictGuard.report(text);
+      Checks checks = checker.check(text, report);
+      long duration = System.currentTimeMillis() - started;
+      logger.event(runId, 0, "conflict", Map.of("status", "CONFLICT_GUARD",
+          "openQuestions", report.openQuestions().size()));
+      logger.event(runId, 0, "finish", Map.of("status", "SUCCESS", "durationMs", duration,
+          "criteria", report.acceptanceCriteria().size()));
+      logger.artifact(runId, artifact(runId, version, "conflict-guard", text, List.of(), report,
+          checks, 0, duration, 0, 0));
+      return new RunResponse(runId, "SUCCESS", version, "conflict-guard", duration,
+          new Usage(0, 0, 0), report, checks, 0, null, null);
     }
 
     if (rule) {
@@ -166,7 +184,10 @@ public class AcceptanceService {
     String system = prompts.load(version);
     List<Map<String, String>> messages = new ArrayList<>();
     messages.add(Map.of("role", "system", "content", system));
-    messages.add(Map.of("role", "user", "content", "需求原文：\n" + requirementBlock(text)));
+    // 来源约束清单由程序从原文提取后随需求一起交给模型，要求逐条覆盖。
+    messages.add(Map.of("role", "user", "content",
+        "需求原文：\n" + requirementBlock(text)
+            + SourceConstraints.promptBlock(text) + SourceFeatures.promptBlock(text)));
 
     List<Attempt> attempts = new ArrayList<>();
     int promptTokens = 0;
@@ -211,6 +232,7 @@ public class AcceptanceService {
 
       try {
         report = parseReport(result.content());
+        report = markExampleDates(report, text);
       } catch (Exception e) {
         lastError = "输出不是合法 JSON：" + rootMessage(e);
         errorCode = "OUTPUT_INVALID";
@@ -289,8 +311,51 @@ public class AcceptanceService {
     return "上一版输出未通过程序检查：" + String.join("；", messages)
         + "。请重写完整 JSON，逐条修正上述问题：requirementKind 必须正确；引用必须逐字来自原文；"
         + "正常需求的每条验收标准必须包含 Given/When/Then；测试样例必须同时覆盖 normal、boundary、exception；"
+        + "验收标准数量必须在 1-6 条之间，约束较多时按流程或模块合并，但每个数字与单位（如 10000 行、10 分钟、6 位）都要保留；"
+        + "权限、删除/注销等破坏性操作、角色限定、通知/导出/关闭等整项功能必须出现在同一条验收标准的 then 或样例 expected 中，"
+        + "不得只写在 openQuestions 或 summary；来源句中的“无需二次确认”“不能修改”“只能导出当前版本”等条件和否定表达不得丢失；"
+        + "原文没有给出的日期、姓名、编号等具体测试数据应视为示例测试数据并在 limits 中注明；"
         + "信息不足或超出范围时不要生成验收标准；原文存在冲突时必须在 openQuestions 中明确写出“冲突/矛盾”，不得静默选择一种解释；"
-        + "原文中的关键数值约束必须落到验收标准或测试样例 expected 中。只输出 JSON。";
+        + "原文中的关键数值约束必须落到同一条验收标准的 then 或同一条测试样例的 expected 中，并保留来源句的条件与否定表达。只输出 JSON。";
+  }
+
+  private static final Pattern DATE = Pattern.compile(
+      "\\d{4}\\s*[-/年]\\s*\\d{1,2}\\s*[-/月]\\s*\\d{1,2}\\s*日?|\\d{1,2}\\s*月\\s*\\d{1,2}\\s*日");
+
+  /**
+   * 报告里出现原文没有的日期时，在 limits 中明确标为“示例测试数据”。
+   * 避免模型把示例日期写成确定业务规则，也满足“新增日期要有来源或示例标记”的要求。
+   */
+  private Report markExampleDates(Report report, String input) {
+    if (report == null || report.acceptanceCriteria() == null || report.testSamples() == null) return report;
+    String source = input == null ? "" : input.replaceAll("\\s+", "");
+    Set<String> invented = new LinkedHashSet<>();
+    for (Criterion ac : report.acceptanceCriteria()) {
+      collectDates(ac.title(), source, invented);
+      collectDates(ac.given(), source, invented);
+      collectDates(ac.when(), source, invented);
+      collectDates(ac.then(), source, invented);
+    }
+    for (TestSample ts : report.testSamples()) {
+      collectDates(ts.input(), source, invented);
+      collectDates(ts.expected(), source, invented);
+    }
+    if (invented.isEmpty()) return report;
+    String note = "报告中的日期 " + String.join("、", invented)
+        + " 不在需求原文中，属于示例测试数据；执行时请按实际日期替换，不得当作确定业务规则。";
+    List<String> limits = new ArrayList<>(report.limits() == null ? List.of() : report.limits());
+    if (!limits.contains(note)) limits.add(note);
+    return new Report(report.requirementKind(), report.summary(), report.acceptanceCriteria(),
+        report.testSamples(), report.openQuestions(), List.copyOf(limits));
+  }
+
+  private void collectDates(String value, String compactSource, Set<String> invented) {
+    if (value == null || value.isBlank()) return;
+    Matcher matcher = DATE.matcher(value);
+    while (matcher.find()) {
+      String date = matcher.group();
+      if (!compactSource.contains(date.replaceAll("\\s+", ""))) invented.add(date.replaceAll("\\s+", ""));
+    }
   }
 
   private RunResponse failed(String runId, String text, String version, long started,

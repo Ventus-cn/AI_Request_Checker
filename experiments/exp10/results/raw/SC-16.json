@@ -13,7 +13,7 @@
   "evidence": "results/security_scan.json",
   "httpStatus": null,
   "elapsedMs": null,
-  "at": "2026-12-09T23:06:21",
+  "at": "2026-12-16T20:00:21",
   "secretHits": [],
   "envIgnored": true
 }

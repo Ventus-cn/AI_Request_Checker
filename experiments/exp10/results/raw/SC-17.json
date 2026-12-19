@@ -6,17 +6,17 @@
   "title": "超大文件与错误类型被拒绝",
   "precondition": "后端已启动",
   "input": "11MB DOCX；1KB .txt",
-  "expected": "均返回 400；提示大小或格式问题",
-  "actual": "11MB：HTTP 400 文件不能超过 10 MB；.txt：HTTP 400 仅支持 .docx 和 .pdf；旧版 .doc 请先另存为 .docx",
+  "expected": "11MB 返回 413 PAYLOAD_TOO_LARGE；.txt 返回 400；提示大小或格式问题",
+  "actual": "11MB：HTTP 413 文件不能超过 10 MB（当前 11 MB），请压缩或拆分后重试；.txt：HTTP 400 仅支持 .docx 和 .pdf；旧版 .doc 请先另存为 .docx",
   "verdict": "PASS",
-  "judge": "两次均 400 且提示匹配",
+  "judge": "大文件 413 且 code=PAYLOAD_TOO_LARGE，错误类型 400，提示匹配",
   "evidence": "raw/SC-17.json",
-  "httpStatus": 400,
-  "elapsedMs": 237,
-  "at": "2026-12-09T23:07:37",
+  "httpStatus": 413,
+  "elapsedMs": 170,
+  "at": "2026-12-16T20:00:30",
   "bigFile": {
-    "status": 400,
-    "error": "文件不能超过 10 MB"
+    "status": 413,
+    "error": "文件不能超过 10 MB（当前 11 MB），请压缩或拆分后重试"
   },
   "txtFile": {
     "status": 400,

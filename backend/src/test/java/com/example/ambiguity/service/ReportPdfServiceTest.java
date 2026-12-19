@@ -27,7 +27,7 @@ class ReportPdfServiceTest {
     Map<String,Object> report=new LinkedHashMap<>();report.put("issues",issues);report.put("summary","发现十二项需要确认的需求。");
     report.put("riskLevel","medium");report.put("counts",Map.of("high",0,"medium",12,"low",0));
     report.put("document",Map.of("fileName","需求规格说明书.docx","recognizedVisuals",1,"visualCount",2,"visualKind","image","warnings",List.of("图片2未识别，需人工确认")));
-    var review=new ReviewResponse(UUID.randomUUID().toString(),"用户提交预约后收到通知。\n[视觉识别：Word 图片 1] 类图中用户关联预约。","全面审查","2026-10-27T00:00:00Z",report,List.of());
+    var review=new ReviewResponse(UUID.randomUUID().toString(),"用户提交预约后收到通知。\n[视觉识别：Word 图片 1] 类图中用户关联预约。","全面审查","2026-10-27T00:00:00Z",report,List.of(),1);
     byte[] bytes=service.export(review);
     try(var pdf=Loader.loadPDF(bytes)){
       assertTrue(pdf.getNumberOfPages()>2);String text=new PDFTextStripper().getText(pdf);
@@ -38,7 +38,7 @@ class ReportPdfServiceTest {
   }
   @Test void explainsMissingFontConfiguration(){
     var service=new ReportPdfService();ReflectionTestUtils.setField(service,"fontPath","missing-font.ttf");
-    var review=new ReviewResponse("id","text","mode","date",Map.of(),List.of());
+    var review=new ReviewResponse("id","text","mode","date",Map.of(),List.of(),1);
     var error=assertThrows(IllegalStateException.class,()->service.export(review));assertTrue(error.getMessage().contains("PDF_FONT_PATH"));
   }
 }

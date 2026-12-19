@@ -1,11 +1,13 @@
 package com.example.ambiguity.service;
 
+import com.example.ambiguity.api.PayloadTooLargeException;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import com.example.ambiguity.dto.ReviewDtos.*;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.*;
+import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -19,18 +21,30 @@ import java.awt.image.BufferedImage;
 
 @Service
 public class DocumentService {
+  private static final long MAX_UPLOAD_BYTES = 50L * 1024 * 1024;
+  private static final int MAX_TEXT_CHARS = 100000;
+  static {
+    // 长需求文档中大量重复的中文/表格内容压缩比可能低于 POI 默认 1% 阈值，被误判为 zip bomb。
+    // 上传体积上限为 50MB，并把单个 XML 条目解压后的体积限制在 128MB，同时正文仍有 100000 字硬上限。
+    ZipSecureFile.setMinInflateRatio(0.001);
+    ZipSecureFile.setMaxEntrySize(128L * 1024 * 1024);
+  }
   private final VisionService vision;
-  @Value("${app.vision-max-units:30}") private int maxUnits;
+  @Value("${app.vision-max-units:100}") private int maxUnits;
   public DocumentService(VisionService vision) { this.vision = vision; }
 
   public ParseResponse extract(MultipartFile file) throws IOException {
     String name = Optional.ofNullable(file.getOriginalFilename()).orElse("document");
     if (file.isEmpty()) throw new IllegalArgumentException("上传文件不能为空");
-    if (file.getSize() > 10L * 1024 * 1024) throw new IllegalArgumentException("文件不能超过 10 MB");
+    if (file.getSize() > MAX_UPLOAD_BYTES) {
+      throw new PayloadTooLargeException("文件不能超过 50 MB（当前 " + (file.getSize() / 1024 / 1024)
+          + " MB），请压缩或拆分后重试", MAX_UPLOAD_BYTES);
+    }
     String suffix = name.toLowerCase(Locale.ROOT);
     StringBuilder text = new StringBuilder();
     List<String> warnings = new ArrayList<>();
     int total, recognized = 0;
+    int promptTokens = 0, completionTokens = 0;
     String kind;
     if (suffix.endsWith(".docx")) {
       kind = "image";
@@ -46,8 +60,9 @@ public class DocumentService {
           for (int i = 0; i < Math.min(total, Math.max(0, maxUnits)); i++) {
             String location = "Word 图片 " + (i + 1) + "（" + pictures.get(i).getFileName() + "）";
             try {
-              String description = vision.describe(normalizeImage(pictures.get(i).getData()), location);
-              appendChecked(text, "\n[视觉识别：" + location + "；识别结果需核对原图]\n" + description + "\n");
+              VisionService.VisionResult looked = vision.describeWithUsage(normalizeImage(pictures.get(i).getData()), location);
+              promptTokens += looked.promptTokens(); completionTokens += looked.completionTokens();
+              appendChecked(text, "\n[视觉识别：" + location + "；识别结果需核对原图]\n" + looked.text() + "\n");
               recognized++;
             } catch (IllegalArgumentException e) { throw e; }
             catch (Exception e) {
@@ -80,8 +95,9 @@ public class DocumentService {
               String scope = pageText.isBlank()
                   ? "；页面无可提取文字层，须转录图中文字、正文并识别图表"
                   : "；正文已从PDF文字层提取，不要复述正文，只转录图表标签并描述UML、流程图或其他图形的可见关系、顺序与条件";
-              String description = vision.describe(output.toByteArray(), "PDF 第 " + (i + 1) + " 页" + scope);
-              appendChecked(text, "\n[视觉识别：PDF 第 " + (i + 1) + " 页；识别结果需核对原图]\n" + description + "\n");
+              VisionService.VisionResult looked = vision.describeWithUsage(output.toByteArray(), "PDF 第 " + (i + 1) + " 页" + scope);
+              promptTokens += looked.promptTokens(); completionTokens += looked.completionTokens();
+              appendChecked(text, "\n[视觉识别：PDF 第 " + (i + 1) + " 页；识别结果需核对原图]\n" + looked.text() + "\n");
               recognized++;
             } catch (IllegalArgumentException e) { throw e; }
             catch (Exception e) {
@@ -96,7 +112,9 @@ public class DocumentService {
     String result = text.toString().trim();
     if (result.replaceAll("\\[PDF 第 \\d+ 页正文\\]", "").isBlank())
       throw new IllegalArgumentException("未提取到可审查内容；扫描件或纯图片文档需要启用视觉模型并成功识别后重试");
-    return new ParseResponse(name, result, result.length(), new DocumentSource(name, total, recognized, kind, warnings));
+    return new ParseResponse(name, result, result.length(),
+        new DocumentSource(name, total, recognized, kind, warnings, promptTokens, completionTokens,
+            promptTokens + completionTokens));
   }
 
   private boolean canRecognize(int total, List<String> warnings) {
@@ -120,8 +138,8 @@ public class DocumentService {
     }
   }
   private void appendChecked(StringBuilder text, String value) {
-    if (text.length() + value.length() > 20000)
-      throw new IllegalArgumentException("文档正文与图片识别结果合计超过 20000 个字符，请拆分文档后上传；系统不会截断内容");
+    if (text.length() + value.length() > MAX_TEXT_CHARS)
+      throw new IllegalArgumentException("文档正文与图片识别结果合计超过 " + MAX_TEXT_CHARS + " 个字符，请拆分文档后上传；系统不会截断内容");
     text.append(value);
   }
   private byte[] normalizeImage(byte[] bytes) throws IOException {

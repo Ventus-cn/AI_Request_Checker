@@ -413,6 +413,9 @@ public class AcceptanceTaskService {
       acceptance.put("edited", task.isEdited());
       acceptance.put("attempts", task.getAttempts());
       acceptance.put("durationMs", task.getDurationMs());
+      acceptance.put("promptTokens", task.getPromptTokens());
+      acceptance.put("completionTokens", task.getCompletionTokens());
+      acceptance.put("totalTokens", task.getPromptTokens() + task.getCompletionTokens());
       acceptance.put("report", read(task.getResultJson(), Map.class));
       acceptance.put("checks", read(task.getChecksJson(), Map.class));
       Map<String, Object> payload = new LinkedHashMap<>();

@@ -3,54 +3,93 @@ package com.example.ambiguity.agent;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * 结果检查：由程序核对最终回答是否与工具结果一致，不采信模型“已完成”的自述。
+ *
+ * 覆盖四类历史缺陷：
+ * 1. 空回答被当成成功；
+ * 2. 只校验“数字出现过”，数字放错位置（高/中/低互换）也能通过；
+ * 3. 引用了没有真实检索到的知识库编号；
+ * 4. 没有调用统计工具却给出统计结论、或工具失败后仍声称成功。
  */
 @Component
 public class AnswerChecker {
   public record Result(boolean ok, String reason, String repairMessage) {
   }
 
+  private static final Pattern CITED_KB = Pattern.compile("(?i)KB[-_]?(\\d+)");
+  private static final Pattern DELETE_CLAIM = Pattern.compile("已删除|删除成功|已成功删除|已完成删除|删除完成");
+  private static final String[][] STAT_FIELDS = {
+      {"total", "总数", "(?:总数|共计|合计|共有|总共有|一共(?:有)?|档案总数|总共)"},
+      {"high", "高风险", "高风险"},
+      {"medium", "中风险", "中风险"},
+      {"low", "低风险", "低风险"},
+  };
+
   public Result check(AgentRun run, String answer) {
-    String text = answer == null ? "" : answer;
+    String text = answer == null ? "" : answer.trim();
+    if (text.isEmpty()) {
+      return fail("回答为空", "你的回答是空的。请根据工具结果给出中文结论；没有可用结果时明确说明“资料不足，需人工确认”。");
+    }
+
+    if (run.statsIntent && run.lastStats == null) {
+      return fail("统计类问题没有调用 compute_risk_stats",
+          "这是统计类问题，但你没有调用 compute_risk_stats。请先调用该工具，再按工具返回的数字作答。");
+    }
+
     if (run.lastStats != null) {
-      List<String> missing = new ArrayList<>();
-      for (String key : List.of("total", "high", "medium", "low")) {
-        Object value = run.lastStats.get(key);
-        if (value == null) continue;
-        String number = String.valueOf(value);
-        if (!containsNumber(text, number)) missing.add(label(key) + number);
+      List<String> problems = new ArrayList<>();
+      for (String[] field : STAT_FIELDS) {
+        Object value = run.lastStats.get(field[0]);
+        if (!(value instanceof Number number)) continue;
+        String expected = String.valueOf(number.intValue());
+        if (!labelledNumber(text, field[2], expected)) {
+          problems.add(field[1] + "应为 " + expected);
+        }
       }
-      if (!missing.isEmpty()) {
-        return new Result(false, "回答缺少统计数字：" + String.join("、", missing),
-            "你的回答缺少工具返回的统计数字（" + String.join("、", missing)
-                + "），请补充并保证与 compute_risk_stats 的结果完全一致。");
+      if (!problems.isEmpty()) {
+        return fail("回答与工具统计不一致：" + String.join("、", problems),
+            "你的回答与 compute_risk_stats 的结果不一致（" + String.join("、", problems)
+                + "）。请按“高风险 N 份、中风险 N 份、低风险 N 份”的对应关系重写，数字不得互换或缺失。");
       }
     }
-    if (run.lastKnowledgeCount > 0 && !text.matches("(?s).*KB-\\d+.*")) {
-      return new Result(false, "回答未引用知识库片段编号",
+
+    Set<String> cited = new LinkedHashSet<>();
+    Matcher matcher = CITED_KB.matcher(text);
+    while (matcher.find()) cited.add("KB-" + matcher.group(1));
+
+    List<String> unretrieved = cited.stream().filter(id -> !run.knowledgeIds.contains(id)).toList();
+    if (!unretrieved.isEmpty()) {
+      return fail("回答引用了未检索到的知识库编号：" + String.join("、", unretrieved),
+          "你引用了本次没有检索到的编号（" + String.join("、", unretrieved)
+              + "）。请先调用 search_knowledge，只引用它实际返回的编号，或删除这些编号。");
+    }
+    if (run.lastKnowledgeCount > 0 && cited.isEmpty()) {
+      return fail("使用了知识库结果但没有标注来源编号",
           "你使用了知识库检索结果但没有标注来源编号，请用 [KB-xxx] 标注引用。");
     }
-    if (run.lastKnowledgeCount == 0 && text.matches("(?s).*KB-\\d+.*")) {
-      return new Result(false, "回答引用了未检索的知识库编号",
-          "你这次没有调用 search_knowledge，却引用了 KB 编号，属于无依据引用。请删除该编号，或先调用 search_knowledge 再引用。");
+
+    if (!run.deleteExecuted && DELETE_CLAIM.matcher(text).find()) {
+      return fail("声称已删除，但本次没有执行删除",
+          "本次没有成功执行 delete_review，不要声称“已删除”。请说明实际状态，或先调用工具并在用户确认后执行。");
     }
+
     return new Result(true, "ok", "");
   }
 
-  private static boolean containsNumber(String text, String number) {
-    return Pattern.compile("(?<!\\d)" + Pattern.quote(number) + "(?!\\d)").matcher(text).find();
+  /** 数字必须紧跟在对应标签后面，避免“高风险 0、中风险 1”这类位置互换被判为通过。 */
+  private static boolean labelledNumber(String text, String labelPattern, String number) {
+    Pattern pattern = Pattern.compile(labelPattern + "[^0-9]{0,8}" + Pattern.quote(number) + "(?![0-9])");
+    return pattern.matcher(text).find();
   }
 
-  private static String label(String key) {
-    return switch (key) {
-      case "total" -> "总数";
-      case "high" -> "高风险";
-      case "medium" -> "中风险";
-      default -> "低风险";
-    };
+  private static Result fail(String reason, String repairMessage) {
+    return new Result(false, reason, repairMessage);
   }
 }

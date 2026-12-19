@@ -43,9 +43,8 @@ frontend/vite.config.js
 /ui-home.png
 /.dsh-tracked.txt
 
-# 重复的英文启动脚本（统一使用 启动项目.bat / 启动项目.ps1 / 停止项目.ps1）
-/start-project.ps1
-/stop-project.ps1
+# 一键启动器生成的 PID 与运行日志
+/.runtime/
 
 # 实验文档中的草稿版本与报告生成脚本
 /实验文档/*/build_report.py
@@ -65,3 +64,12 @@ frontend/vite.config.js
 # 本机分发的测试包（含密钥与大文件，不入库）
 测试/
 AI需求审查器-测试包.zip
+
+# vue-tsc -b 生成的编译产物（可重新生成，不提交）
+frontend/src/*.js
+frontend/src/components/*.vue.js
+.dsh-vision-router/
+
+# 本地探测脚本与测试残留（不属于产品代码）
+/check-key*.mjs
+/backend/_write_test.txt

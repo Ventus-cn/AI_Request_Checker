@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -42,5 +43,45 @@ class ReviewControllerTest {
   @Test void missingPdfReturnsReadableJson() throws Exception {
     mvc.perform(get("/api/reviews/"+UUID.randomUUID()+"/report.pdf").accept(MediaType.APPLICATION_PDF))
         .andExpect(status().isNotFound()).andExpect(content().contentType(MediaType.APPLICATION_JSON)).andExpect(jsonPath("$.error").value("审查记录不存在"));
+  }
+
+  /** FIX-05：超过 50 MB 是 413，而不是笼统的 400，且带稳定错误码与请求编号。 */
+  @Test void oversizedUploadReturns413WithStableCode() throws Exception {
+    byte[] tooBig = new byte[51 * 1024 * 1024];
+    mvc.perform(multipart("/api/reviews/upload")
+            .file(new MockMultipartFile("file", "big.docx", "application/octet-stream", tooBig)))
+        .andExpect(status().isPayloadTooLarge())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        .andExpect(jsonPath("$.code").value("PAYLOAD_TOO_LARGE"))
+        .andExpect(jsonPath("$.requestId").exists())
+        .andExpect(jsonPath("$.retryable").value(false));
+  }
+
+  /** FIX-05：未知档案的追问是 404，并带错误码。 */
+  @Test void followUpOnUnknownArchiveReturns404WithCode() throws Exception {
+    mvc.perform(post("/api/reviews/" + UUID.randomUUID() + "/follow-up")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(mapper.writeValueAsString(Map.of("question", "还有哪些边界？"))))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+  }
+
+  /** 非法 JSON 属于参数错误，应由全局处理器返回 400，而不是 500 内部错误。 */
+  @Test void malformedJsonReturns400WithRequestId() throws Exception {
+    mvc.perform(post("/api/reviews")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("{not valid json"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+        .andExpect(jsonPath("$.requestId").exists())
+        .andExpect(jsonPath("$.retryable").value(false));
+  }
+
+  /** 不存在的接口路径返回统一 404，而不是落入 500。 */
+  @Test void unknownApiPathReturns404WithCode() throws Exception {
+    mvc.perform(get("/api/does-not-exist"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("NOT_FOUND"))
+        .andExpect(jsonPath("$.requestId").exists());
   }
 }

@@ -1,5 +1,6 @@
 package com.example.ambiguity.security;
 
+import com.example.ambiguity.api.RequestIds;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** 在进入控制器前做接口限流；超限返回 429 与可读提示，并记安全审计。 */
@@ -39,8 +41,12 @@ public class RateLimitInterceptor implements HandlerInterceptor {
         "bucket", bucket, "path", path, "limit", decision.limit(),
         "windowSeconds", limiter.windowSeconds(), "client", clientOf(request)));
     Map<String, Object> body = new LinkedHashMap<>();
+    body.put("code", "RATE_LIMITED");
     body.put("error", "请求过于频繁：每 " + limiter.windowSeconds() + " 秒最多 " + decision.limit()
         + " 次，请稍后重试。");
+    body.put("requestId", RequestIds.current());
+    body.put("retryable", true);
+    body.put("actions", List.of("稍后重试"));
     body.put("rateLimit", Map.of("limit", decision.limit(),
         "windowSeconds", limiter.windowSeconds(), "retryAfterSeconds", decision.retryAfterSeconds()));
     response.setStatus(429);

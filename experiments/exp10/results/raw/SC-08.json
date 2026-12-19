@@ -12,6 +12,6 @@
   "judge": "状态 400 且错误信息匹配",
   "evidence": "raw/SC-08.json",
   "httpStatus": 400,
-  "elapsedMs": 5,
-  "at": "2026-12-09T23:06:15"
+  "elapsedMs": 10,
+  "at": "2026-12-16T20:00:13"
 }

@@ -10,10 +10,10 @@ public class AcceptanceProperties {
   private boolean enabled = true;
   private String model = "qwen-plus";
   private double temperature = 0.2;
-  private int maxTokens = 2000;
-  private long timeoutMs = 60000;
+  private int maxTokens = 16384;
+  private long timeoutMs = 180000;
   private int maxAttempts = 3;
-  private int maxInputChars = 3000;
+  private int maxInputChars = 100000;
   private String logDir = "./logs/acceptance-runs";
 
   public boolean isEnabled() { return enabled; }

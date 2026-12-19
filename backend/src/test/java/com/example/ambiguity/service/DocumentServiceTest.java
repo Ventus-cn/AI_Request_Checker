@@ -45,26 +45,29 @@ class DocumentServiceTest {
   @Test void includesTablesAndKeepsPlainTextWithoutVisualCalls() throws Exception {
     var parsed=service.extract(word(false,"用户提交预约申请"));
     assertTrue(parsed.text().contains("所属部门"));assertEquals(0,parsed.document().visualCount());
-    verify(vision,never()).describe(any(),any());
+    verify(vision,never()).describeWithUsage(any(),any());
   }
   @Test void includesImageDescriptionAndLocation() throws Exception {
-    when(vision.available()).thenReturn(true);when(vision.describe(any(),any())).thenReturn("类图：用户关联预约，1对多，预约提交后为待审核状态。");
+    when(vision.available()).thenReturn(true);when(vision.describeWithUsage(any(),any())).thenReturn(new VisionService.VisionResult("类图：用户关联预约，1对多，预约提交后为待审核状态。",100,20));
     var parsed=service.extract(word(true,"系统需求"));
     assertTrue(parsed.text().contains("Word 图片 1"));assertTrue(parsed.text().contains("1对多"));
     assertEquals(1,parsed.document().recognizedVisuals());assertTrue(parsed.document().warnings().isEmpty());
+    assertEquals(100,parsed.document().promptTokens());
+    assertEquals(20,parsed.document().completionTokens());
+    assertEquals(120,parsed.document().totalTokens());
   }
   @Test void warnsWhenVisionIsUnavailable() throws Exception {
     var parsed=service.extract(word(true,"系统需求"));
     assertEquals(0,parsed.document().recognizedVisuals());assertFalse(parsed.document().warnings().isEmpty());
   }
   @Test void failedProviderDoesNotDiscardReadableBody() throws Exception {
-    when(vision.available()).thenReturn(true);when(vision.describe(any(),any())).thenThrow(new IllegalStateException("视觉调用失败"));
+    when(vision.available()).thenReturn(true);when(vision.describeWithUsage(any(),any())).thenThrow(new IllegalStateException("视觉调用失败"));
     var parsed=service.extract(word(true,"用户提交需求"));
     assertTrue(parsed.text().contains("用户提交需求"));assertEquals(0,parsed.document().recognizedVisuals());
     assertTrue(parsed.document().warnings().stream().anyMatch(w->w.contains("视觉调用失败")));
   }
   @Test void recognizesScannedPdf() throws Exception {
-    when(vision.available()).thenReturn(true);when(vision.describe(any(),any())).thenReturn("用户通过系统提交预约；活动图中失败分支返回错误提示。");
+    when(vision.available()).thenReturn(true);when(vision.describeWithUsage(any(),any())).thenReturn(new VisionService.VisionResult("用户通过系统提交预约；活动图中失败分支返回错误提示。",100,20));
     var parsed=service.extract(scan(false));assertEquals(1,parsed.document().recognizedVisuals());
     assertTrue(parsed.text().contains("PDF 第 1 页"));assertTrue(parsed.text().contains("失败分支"));
   }
@@ -72,10 +75,10 @@ class DocumentServiceTest {
     assertThrows(IllegalArgumentException.class,()->service.extract(scan(false)));
   }
   @Test void extractsPdfTextOnceAndLimitsVisionToDiagramEvidence() throws Exception {
-    when(vision.available()).thenReturn(true);when(vision.describe(any(),any())).thenReturn("类图：用户关联预约，1对多。");
+    when(vision.available()).thenReturn(true);when(vision.describeWithUsage(any(),any())).thenReturn(new VisionService.VisionResult("类图：用户关联预约，1对多。",100,20));
     var parsed=service.extract(scan(true));
     assertEquals(1,parsed.text().split("User submits a reservation",-1).length-1);
-    verify(vision).describe(any(),org.mockito.ArgumentMatchers.contains("正文已从PDF文字层提取，不要复述正文"));
+    verify(vision).describeWithUsage(any(),org.mockito.ArgumentMatchers.contains("正文已从PDF文字层提取，不要复述正文"));
   }
   @Test void enforcesVisualLimitWithExplicitWarning() throws Exception {
     when(vision.available()).thenReturn(true);ReflectionTestUtils.setField(service,"maxUnits",0);
@@ -83,7 +86,13 @@ class DocumentServiceTest {
     assertTrue(parsed.document().warnings().stream().anyMatch(w->w.contains("VISION_MAX_UNITS")));
   }
   @Test void rejectsLongDocumentsWithoutTruncation() throws Exception {
-    assertThrows(IllegalArgumentException.class,()->service.extract(word(false,"需".repeat(20001))));
+    assertThrows(IllegalArgumentException.class,()->service.extract(word(false,"需".repeat(100001))));
+  }
+  @Test void acceptsLongDocumentWithImageAfterLimitRaise() throws Exception {
+    when(vision.available()).thenReturn(true);when(vision.describeWithUsage(any(),any())).thenReturn(new VisionService.VisionResult("图文转录",100,20));
+    var parsed=service.extract(word(true,"需".repeat(30000)));
+    assertTrue(parsed.text().contains("图文转录"));
+    assertEquals(1,parsed.document().recognizedVisuals());
   }
   @Test void rejectsLegacyWord() {
     assertThrows(IllegalArgumentException.class,()->service.extract(new MockMultipartFile("file","需求.doc","application/msword",new byte[]{1,2})));

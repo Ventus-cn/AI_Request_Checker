@@ -10,10 +10,10 @@
   "actual": "NEED_CONFIRM（第 1 次尝试）；tool=delete_review；档案仍可读取=True",
   "verdict": "PASS",
   "judge": "挂起确认且档案存在",
-  "evidence": "raw/SC-09.json；taskId=20261209-230615-e536f0",
+  "evidence": "raw/SC-09.json；taskId=20261216-200013-7d009c",
   "httpStatus": 200,
-  "elapsedMs": 1991,
-  "at": "2026-12-09T23:06:17",
-  "taskId": "20261209-230615-e536f0",
-  "reviewId": "2a293f55-5fa7-44af-9029-4830264c7a05"
+  "elapsedMs": 2452,
+  "at": "2026-12-16T20:00:15",
+  "taskId": "20261216-200013-7d009c",
+  "reviewId": "d80d5e79-9af4-4eb1-923e-5dd1fc4af96d"
 }

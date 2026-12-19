@@ -28,6 +28,7 @@ public class ReportPdfService {
         layout.line("创建时间（UTC）：" + review.createdAt());
         layout.line("审查视角：" + review.mode() + "    当前版本：" + (review.versions().size() + 1));
         layout.line("Prompt：" + report.getOrDefault("promptLabel", "修改后Prompt"));
+        layout.line("生成来源：" + modelLine(report));
         layout.line("本文件导出该档案当前完整报告，包含全部发现项。");
         if (report.get("document") instanceof Map<?,?> source) {
           layout.heading("来源文档与识别范围", 14);
@@ -94,6 +95,21 @@ public class ReportPdfService {
     throw new IllegalStateException("未找到中文字体，请通过 PDF_FONT_PATH 配置支持中文的 TTF 字体后重启后端");
   }
   private static String risk(Object value) { return "high".equals(value) ? "高风险" : "medium".equals(value) ? "中风险" : "low".equals(value) ? "低风险" : String.valueOf(value); }
+
+  /** 报告里的生成来源（模型/规则/Mock）；旧报告的 modelInfo 缺失时如实写“历史未知”。 */
+  private static String modelLine(Map<String,Object> report) {
+    if (!(report.get("modelInfo") instanceof Map<?,?> info)) return "历史未知（旧报告未记录）";
+    if (Boolean.TRUE.equals(info.get("modelCalled"))) {
+      String model = info.get("model") == null ? "未知模型" : String.valueOf(info.get("model"));
+      String provider = info.get("provider") == null ? "" : " · " + info.get("provider");
+      return "真实模型 " + model + provider;
+    }
+    String source = info.get("source") == null ? "rule" : String.valueOf(info.get("source"));
+    String label = info.get("sourceLabel") == null
+        ? ("rule".equals(source) ? "规则判断" : "规则演示")
+        : String.valueOf(info.get("sourceLabel"));
+    return label + "（未调用模型）";
+  }
 
   private static class Layout implements AutoCloseable {
     private final PDDocument document; private final PDType0Font font;

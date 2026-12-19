@@ -17,5 +17,6 @@ public final class AgentDtos {
   public record ConfirmView(String tool, String impact) {}
 
   public record RunResponse(String taskId, String status, String answer,
-                            List<StepView> steps, ConfirmView confirm, String error) {}
+                            List<StepView> steps, ConfirmView confirm, String error, String model,
+                            int promptTokens, int completionTokens, int totalTokens, int modelCalls) {}
 }

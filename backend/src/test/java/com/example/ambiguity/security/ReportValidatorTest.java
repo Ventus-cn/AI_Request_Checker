@@ -58,10 +58,55 @@ class ReportValidatorTest {
   }
 
   @Test
+  void acceptsQuoteJoinedAcrossWordTableCells() {
+    String tableText = "| BR-10\n | 开场前 2 小时截止取消，逾期不可取消\n | 取消\n | \nBR-11\n | 其他规则\n | 预约\n |";
+    Map<String, Object> report = report("AC-1", "medium", "BR-10 开场前 2 小时截止取消，逾期不可取消");
+    assertDoesNotThrow(() -> ReportValidator.validate(report, tableText));
+  }
+
+  @Test
+  void acceptsQuoteWhenTableCategoryColumnWasSkipped() {
+    String tableText = "NFR-13\n | 定时任务\n | 成团截止、爽约判定、超时释放、开场提醒、暂停到期、软锁失效、补审提醒等任务须幂等、可重试、失败告警，延迟超过 5 分钟视为异常\n |";
+    String quote = "NFR-13 成团截止、爽约判定、超时释放、开场提醒、暂停到期、软锁失效、补审提醒等任务须幂等、可重试、失败告警，延迟超过 5 分钟视为异常";
+    Map<String, Object> report = report("AC-1", "medium", quote);
+    assertDoesNotThrow(() -> ReportValidator.validate(report, tableText));
+  }
+
+  @Test
+  void acceptsQuoteJoiningTwoVerbatimTableFragments() {
+    String tableText = "BR-08\n | 每人每周最多 5 次，拼场加入计入次数\n | 额度\n | \nA-01\n | 参与拼场（加入他人预约）同样消耗每周 5 次额度\n | 假设\n |";
+    String quote = "BR-08 每人每周最多 5 次，拼场加入计入次数；A-01 参与拼场（加入他人预约）同样消耗每周 5 次额度";
+    Map<String, Object> report = report("AC-1", "medium", quote);
+    assertDoesNotThrow(() -> ReportValidator.validate(report, tableText));
+  }
+
+  @Test
   void rejectsMissingCounts() {
     Map<String, Object> report = report("AC-1", "high", "管理员只能查看本部门数据");
     report.remove("counts");
     assertThrows(ReportValidator.InvalidReportException.class, () -> ReportValidator.validate(report, INPUT));
+  }
+
+  /** 模型自报的 counts 算错时由程序按问题明细重算，不让界面数字与发现项对不上。 */
+  @Test
+  void recalculatesWrongCountsInsteadOfFailing() {
+    Map<String, Object> report = report("AC-1", "high", "管理员只能查看本部门数据");
+    report.put("counts", Map.of("high", 4, "medium", 5, "low", 1));
+    report.put("riskLevel", "low");
+
+    assertTrue(ReportValidator.normalizeStats(report));
+    assertEquals(Map.of("high", 1, "medium", 0, "low", 0), report.get("counts"));
+    assertEquals("high", report.get("riskLevel"), "存在高风险时不能仍报低风险");
+    assertEquals(true, report.get("statsRecalculated"));
+    assertDoesNotThrow(() -> ReportValidator.validate(report, INPUT));
+  }
+
+  @Test
+  void keepsConsistentStatsUntouched() {
+    Map<String, Object> report = report("AC-1", "high", "管理员只能查看本部门数据");
+
+    assertFalse(ReportValidator.normalizeStats(report));
+    assertFalse(report.containsKey("statsRecalculated"));
   }
 
   @SuppressWarnings("unchecked")

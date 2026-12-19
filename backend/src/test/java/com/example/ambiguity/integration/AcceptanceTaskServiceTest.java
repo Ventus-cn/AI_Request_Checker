@@ -228,22 +228,35 @@ class AcceptanceTaskServiceTest {
   void invalidInputIsRejectedBeforeTaskCreation() throws Exception {
     mvc.perform(post("/api/acceptance/tasks").contentType(MediaType.APPLICATION_JSON)
             .content("{\"text\":\"   \",\"promptVersion\":\"revised\"}"))
-        .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.code").value("INPUT_INVALID"))
-        .andExpect(jsonPath("$.retryable").value(false));
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.code").value("INPUT_INVALID"))
+          .andExpect(jsonPath("$.requestId").exists())
+          .andExpect(jsonPath("$.retryable").value(false));
 
     mvc.perform(post("/api/acceptance/tasks").contentType(MediaType.APPLICATION_JSON)
-            .content(mapper.writeValueAsString(java.util.Map.of("text", "长".repeat(3001)))))
+            .content(mapper.writeValueAsString(java.util.Map.of("text", "长".repeat(100001)))))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("INPUT_INVALID"));
   }
 
+  /** 验收生成输入上限 100000 字：恰好 100000 字应受理，100001 字已在上面被拒绝。 */
+  @Test
+  void boundaryAcceptsExactly100000Chars() throws Exception {
+    when(acceptance.run(any(), any(AcceptanceContext.class))).thenReturn(success("边界内"));
+
+    mvc.perform(post("/api/acceptance/tasks").contentType(MediaType.APPLICATION_JSON)
+            .content(mapper.writeValueAsString(java.util.Map.of("text", "需".repeat(100000)))))
+        .andExpect(status().isAccepted())
+        .andExpect(jsonPath("$.taskId").isNotEmpty());
+  }
+
   @Test
   void unknownTaskReturns404WithActions() throws Exception {
-    mvc.perform(get("/api/acceptance/tasks/AC00000000000000-ffff"))
-        .andExpect(status().isNotFound())
-        .andExpect(jsonPath("$.code").value("TASK_NOT_FOUND"))
-        .andExpect(jsonPath("$.actions[0]").value("重新发起"));
+      mvc.perform(get("/api/acceptance/tasks/AC00000000000000-ffff"))
+          .andExpect(status().isNotFound())
+          .andExpect(jsonPath("$.code").value("TASK_NOT_FOUND"))
+          .andExpect(jsonPath("$.requestId").exists())
+          .andExpect(jsonPath("$.actions[0]").value("重新发起"));
   }
 
   @Test
@@ -268,5 +281,16 @@ class AcceptanceTaskServiceTest {
       Thread.sleep(50);
     }
     fail("任务未在 2 秒内完成");
+  }
+
+  /** 旧任务快照的 checks JSON 没有 constraints 字段，读取时应按空列表兼容。 */
+  @Test
+  void oldChecksJsonWithoutConstraintsStillReads() throws Exception {
+    Checks checks = mapper.readValue(
+        "{\"schemaOk\":true,\"groundingOk\":true,\"structureOk\":true,\"coverageOk\":true,\"messages\":[]}",
+        Checks.class);
+
+    assertTrue(checks.acceptable());
+    assertTrue(checks.constraints().isEmpty());
   }
 }

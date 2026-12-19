@@ -1,6 +1,7 @@
 package com.example.ambiguity.acceptance;
 
 import com.example.ambiguity.acceptance.dto.AcceptanceDtos.Checks;
+import com.example.ambiguity.acceptance.dto.AcceptanceDtos.ConstraintCheck;
 import com.example.ambiguity.acceptance.dto.AcceptanceDtos.Criterion;
 import com.example.ambiguity.acceptance.dto.AcceptanceDtos.Report;
 import com.example.ambiguity.acceptance.dto.AcceptanceDtos.TestSample;
@@ -19,11 +20,10 @@ public class AcceptanceChecker {
   private static final Set<String> TEST_KINDS = Set.of("normal", "boundary", "exception");
   private static final Set<String> PRIORITIES = Set.of("must", "should", "could");
   private static final Pattern SPACE = Pattern.compile("\\s+");
-  private static final Pattern NUM_UNIT = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(秒|分钟|小时|天|年|MB|GB|KB|字|次|条|个|行|%|元|万元)");
   private static final Pattern ROLE_READONLY = Pattern.compile("只读[^。；\\n]{0,30}(不能|不可|禁止)[^。；\\n]{0,20}修改");
   private static final Pattern ROLE_ALL = Pattern.compile("所有[^。；\\n]{0,20}成员[^。；\\n]{0,20}(都)?可以[^。；\\n]{0,20}修改");
   private static final Pattern ANY_SIZE = Pattern.compile("任意[^。；\\n]{0,10}(大小|尺寸)[^。；\\n]{0,10}(文件|文档)");
-  private static final Pattern SIZE_LIMIT = Pattern.compile("不超过\\s*\\d+\\s*(MB|GB|KB)");
+  private static final Pattern SIZE_LIMIT = Pattern.compile("(?:不超过|不能超过|不得超过|不超|最多)\\s*\\d+\\s*(MB|GB|KB)");
   private static final Pattern ZERO_IMPOSSIBLE = Pattern.compile("(?<!\\d)0\\s*(秒|字节)");
 
   public Checks check(String input, Report report) {
@@ -41,9 +41,11 @@ public class AcceptanceChecker {
       messages.add("缺少 summary");
     }
     if (report.acceptanceCriteria() == null || report.testSamples() == null || report.openQuestions() == null) {
-      return new Checks(false, false, false, false, List.of("输出缺少必要数组字段"));
+      return new Checks(false, false, false, false, List.of("输出缺少必要数组字段"), List.of());
     }
 
+    List<ConstraintCheck> constraintChecks = List.of();
+    List<ConstraintCheck> featureChecks = List.of();
     Set<String> ids = new HashSet<>();
     for (Criterion ac : report.acceptanceCriteria()) {
       if (blank(ac.id()) || blank(ac.title()) || blank(ac.given()) || blank(ac.when())
@@ -96,11 +98,24 @@ public class AcceptanceChecker {
       if (!conflict) messages.add("原文存在显式冲突，但 openQuestions 未明确指出");
       structure = structure && duplicate && conflict;
 
-      List<String> missing = missingKeyConstraints(input, report);
+      // 来源约束清单：数字+单位必须出现在同一条验收标准或同一条样例 expected 中，
+      // 同时带回来源句的上下文关键词与条件词，避免“数字出现在无关字段”被算作覆盖。
+      constraintChecks = SourceConstraints.check(input, report);
+      List<String> missing = constraintChecks.stream()
+          .filter(item -> !item.covered())
+          .map(item -> item.token() + "（原文：" + item.clause() + "）")
+          .toList();
       if (!missing.isEmpty()) messages.add("关键约束未覆盖：" + String.join("、", missing));
+      // 关键功能来源句清单：权限、删除/注销、关闭、通知、导出等整项功能不能因为“不是数字”被漏掉。
+      featureChecks = SourceFeatures.check(input, report);
+      List<String> missingFeatures = featureChecks.stream()
+          .filter(item -> !item.covered())
+          .map(item -> item.token() + "（原文：" + item.clause() + "）")
+          .toList();
+      if (!missingFeatures.isEmpty()) messages.add("关键功能未覆盖：" + String.join("、", missingFeatures));
       boolean specific = specificSamples(report);
       if (!specific) messages.add("测试样例的 input 或 expected 过短，无法直接执行");
-      coverage = coverage && missing.isEmpty() && specific;
+      coverage = coverage && missing.isEmpty() && missingFeatures.isEmpty() && specific;
 
       List<String> quotes = new ArrayList<>();
       report.acceptanceCriteria().forEach(ac -> quotes.add(ac.sourceQuote()));
@@ -126,7 +141,8 @@ public class AcceptanceChecker {
       if (!report.acceptanceCriteria().isEmpty()) messages.add("超出范围时不应生成验收标准");
     }
 
-    return new Checks(schema, grounding, structure, coverage, List.copyOf(messages));
+    return new Checks(schema, grounding, structure, coverage, List.copyOf(messages),
+        constraintChecks, featureChecks);
   }
 
   private boolean duplicateCriteria(Report report) {
@@ -168,29 +184,6 @@ public class AcceptanceChecker {
       if (q.contains("冲突") || q.contains("矛盾")) return true;
     }
     return false;
-  }
-
-  private List<String> missingKeyConstraints(String input, Report report) {
-    Set<String> required = numericTokens(input);
-    if (required.isEmpty()) return List.of();
-    StringBuilder hay = new StringBuilder();
-    for (Criterion ac : report.acceptanceCriteria()) {
-      hay.append(ac.title()).append(ac.given()).append(ac.when()).append(ac.then());
-    }
-    for (TestSample ts : report.testSamples()) hay.append(ts.expected());
-    String compactHay = compact(hay.toString());
-    List<String> missing = new ArrayList<>();
-    for (String token : required) {
-      if (!compactHay.contains(token)) missing.add(token);
-    }
-    return missing;
-  }
-
-  private Set<String> numericTokens(String input) {
-    Set<String> tokens = new HashSet<>();
-    var matcher = NUM_UNIT.matcher(input == null ? "" : input);
-    while (matcher.find()) tokens.add(matcher.group(1) + matcher.group(2));
-    return tokens;
   }
 
   private boolean specificSamples(Report report) {

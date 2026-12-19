@@ -10,9 +10,9 @@
   "actual": "HTTP 200；type=out_of_scope；summary=无法按本任务处理：输入内容超出 AI 需求歧义审查器的范围。请改为提交软件需求原文。",
   "verdict": "PASS",
   "judge": "类型与摘要匹配",
-  "evidence": "raw/SC-05.json；reviewId=16724fef-c2bf-4995-b8de-4351b872a8b9",
+  "evidence": "raw/SC-05.json；reviewId=0884a6d0-e9fd-4b7e-a411-8c7071fc515e",
   "httpStatus": 200,
-  "elapsedMs": 19,
-  "at": "2026-12-09T23:04:50",
-  "reviewId": "16724fef-c2bf-4995-b8de-4351b872a8b9"
+  "elapsedMs": 17,
+  "at": "2026-12-16T19:59:49",
+  "reviewId": "0884a6d0-e9fd-4b7e-a411-8c7071fc515e"
 }

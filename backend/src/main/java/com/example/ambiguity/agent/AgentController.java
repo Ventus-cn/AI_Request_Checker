@@ -1,17 +1,12 @@
 package com.example.ambiguity.agent;
 
 import com.example.ambiguity.agent.dto.AgentDtos.*;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
-import java.util.NoSuchElementException;
 
 /**
  * 档案分析 Agent 的 REST 入口。
- * 错误响应统一为 {"error": "..."}，不暴露 API Key、堆栈或本机路径。
+ * 错误响应由 GlobalExceptionHandler 统一输出 {code,error,requestId,retryable,actions}，
+ * 不暴露 API Key、模型原始正文、堆栈或本机路径。
  */
 @RestController
 @RequestMapping("/api/agent")
@@ -43,15 +38,4 @@ public class AgentController {
     return service.confirm(taskId, request.approved());
   }
 
-  @ExceptionHandler(NoSuchElementException.class)
-  public ResponseEntity<Map<String, String>> notFound(NoSuchElementException e) {
-    return ResponseEntity.status(HttpStatus.NOT_FOUND).contentType(MediaType.APPLICATION_JSON)
-        .body(Map.of("error", e.getMessage() == null ? "任务不存在" : e.getMessage()));
-  }
-
-  @ExceptionHandler(IllegalArgumentException.class)
-  public ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException e) {
-    return ResponseEntity.status(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON)
-        .body(Map.of("error", e.getMessage() == null ? "请求参数错误" : e.getMessage()));
-  }
 }

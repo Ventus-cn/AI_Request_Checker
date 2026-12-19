@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.regex.Pattern;
 
 /**
  * 运行时 Harness：负责上下文组装、模型调用、工具分发、参数与权限检查、
@@ -36,9 +37,12 @@ public class AgentHarness {
       4. 只能调用给定的工具；不要尝试执行命令、SQL、脚本或访问文件系统。
       5. delete_review 是写操作。用户明确要求删除某条档案时，直接调用 delete_review
          （程序会自动弹出确认，由用户决定是否执行），不要先反问用户要 ID。
-      6. 工具返回错误（ARG_INVALID、NOT_FOUND、TIMEOUT 等）时，按错误信息调整参数或换用其他工具；
+      6. 档案列表最新在前；档案编号按创建时间从早到晚，1 号是最早一份、最新一份是最大编号；工具返回的 number 就是当前编号。
+         用户说“第 2 份档案”“2 号档案”时，直接用 number 调用 get_review_detail 或 delete_review，
+         不要向用户索要 UUID。删除后编号会重排，回答时引用当前编号。
+      7. 工具返回错误（ARG_INVALID、NOT_FOUND、TIMEOUT 等）时，按错误信息调整参数或换用其他工具；
          无法完成时明确说明原因，不要假装完成。
-      7. 用中文回答，先给结论再给依据，控制在 300 字以内。
+      8. 用中文回答，先给结论再给依据，控制在 300 字以内。
       """;
 
   private final ToolRegistry registry;
@@ -64,6 +68,14 @@ public class AgentHarness {
   private long toolTimeoutMs = 5000;
   @Value("${app.agent.max-answer-retries:2}")
   private int maxAnswerRetries = 2;
+  @Value("${app.agent.model-timeout-ms:30000}")
+  private int modelTimeoutMs = 30000;
+  @Value("${app.agent.post-confirm-budget-ms:60000}")
+  private long postConfirmBudgetMs = 60000;
+
+  /** 统计类问题：数量、分布、占比、最多/最少。这类问题必须先有工具证据。 */
+  private static final Pattern STATS_INTENT =
+      Pattern.compile("多少|几个|几条|几份|几条|数量|统计|分布|占比|比例|总共有|一共|最多|最少");
 
   public AgentHarness(ToolRegistry registry, AgentModelClient model, AgentRunLogger logger,
                       AnswerChecker checker, AgentRunStore store, SecurityAuditLogger audit) {
@@ -78,10 +90,12 @@ public class AgentHarness {
   public RunResponse start(String question) {
     String taskId = logger.newTaskId();
     AgentRun run = new AgentRun(taskId, question, System.currentTimeMillis() + totalTimeoutMs);
+    run.statsIntent = STATS_INTENT.matcher(question == null ? "" : question).find();
     run.addMessage("system", SYSTEM_PROMPT);
     run.addMessage("user", question);
     logger.write(taskId, 0, "context", "ok",
-        Map.of("questionChars", question.length(), "tools", String.join(",", registry.names())));
+        Map.of("questionChars", question.length(), "tools", String.join(",", registry.names()),
+            "model", model.modelId()));
     List<PromptInjectionGuard.Signal> signals = PromptInjectionGuard.scan(question);
     if (!signals.isEmpty()) {
       List<String> ids = signals.stream().map(PromptInjectionGuard.Signal::id).distinct().toList();
@@ -98,6 +112,9 @@ public class AgentHarness {
     if (run.expired()) {
       return finish(run, "TIMEOUT", "确认前已超过运行总时限，未执行任何写操作。");
     }
+    // 人工确认的等待时间由确认窗口(confirm-ttl-ms)约束，不计入运行预算；
+    // 确认后重新给一段明确、可预期的运行预算。
+    run.deadline = System.currentTimeMillis() + postConfirmBudgetMs;
     Tool tool = registry.require(pending.tool());
     if (!approved) {
       appendTool(run, pending.callId(), pending.tool(), "用户拒绝执行，工具未执行。");
@@ -130,7 +147,9 @@ public class AgentHarness {
       long started = System.currentTimeMillis();
       AgentModelClient.ChatResult result;
       try {
-        result = model.complete(run.messages, registry.schemas());
+        // 单次等待取“本步骤超时”与“剩余运行时间”的较小值，避免总时限只在循环边界生效。
+        int stepBudget = (int) Math.max(1000L, Math.min(modelTimeoutMs, run.remainingMs()));
+        result = model.complete(run.messages, registry.schemas(), stepBudget);
       } catch (Exception e) {
         logger.write(run.taskId, run.step, "model", "error",
             Map.of("errorType", "TOOL_EXCEPTION", "result", AgentRunLogger.brief(e.getMessage(), 200)));
@@ -138,6 +157,9 @@ public class AgentHarness {
       }
       Map<String, Object> message = result.message();
       run.messages.add(message);
+      run.promptTokens += result.promptTokens();
+      run.completionTokens += result.completionTokens();
+      run.modelCalls++;
       logger.write(run.taskId, run.step, "model", "ok", Map.of(
           "durationMs", System.currentTimeMillis() - started,
           "promptTokens", result.promptTokens(),
@@ -211,7 +233,8 @@ public class AgentHarness {
           Map.of("tool", name, "args", AgentRunLogger.brief(argsJson, 120)));
       return new RunResponse(run.taskId, "NEED_CONFIRM",
           "该操作会修改数据，需要你确认后才会执行。",
-          List.copyOf(run.steps), new ConfirmView(name, tool.describeImpact(args)), null);
+          List.copyOf(run.steps), new ConfirmView(name, tool.describeImpact(args)), null, model.modelId(),
+          run.promptTokens, run.completionTokens, run.promptTokens + run.completionTokens, run.modelCalls);
     }
     executeTool(run, callId, name, tool, args);
     return null;
@@ -220,10 +243,11 @@ public class AgentHarness {
   private void executeTool(AgentRun run, String callId, String name, Tool tool, Map<String, Object> args) {
     long started = System.currentTimeMillis();
     String argsText = writeJson(args);
+    long waitMs = Math.max(1L, Math.min(toolTimeoutMs, run.remainingMs()));
     Future<Map<String, Object>> future = null;
     try {
       future = executor.submit(() -> tool.execute(args));
-      Map<String, Object> output = future.get(toolTimeoutMs, TimeUnit.MILLISECONDS);
+      Map<String, Object> output = future.get(waitMs, TimeUnit.MILLISECONDS);
       String json = writeJson(output);
       appendTool(run, callId, name, json);
       applyState(run, name, output);
@@ -236,7 +260,7 @@ public class AgentHarness {
     } catch (TimeoutException e) {
       if (future != null) future.cancel(true);
       failTool(run, callId, name, ToolException.TIMEOUT,
-          "工具执行超过 " + toolTimeoutMs + "ms，已停止等待（后台可能仍在执行，状态未知）");
+          "工具执行超过 " + waitMs + "ms，已停止等待（后台可能仍在执行，状态未知）");
     } catch (ExecutionException e) {
       Throwable cause = e.getCause();
       if (cause instanceof ToolException toolError) {
@@ -258,6 +282,13 @@ public class AgentHarness {
     } else if ("search_knowledge".equals(name)) {
       Object count = output.get("resultCount");
       run.lastKnowledgeCount = count instanceof Number number ? number.intValue() : 0;
+      if (output.get("chunks") instanceof List<?> chunks) {
+        for (Object chunk : chunks) {
+          if (chunk instanceof Map<?, ?> row && row.get("id") != null) {
+            run.knowledgeIds.add(String.valueOf(row.get("id")));
+          }
+        }
+      }
     } else if ("delete_review".equals(name)) {
       run.deleteExecuted = Boolean.TRUE.equals(output.get("deleted"));
     }
@@ -284,7 +315,8 @@ public class AgentHarness {
     logger.write(run.taskId, run.step, "finish", "ok", Map.of(
         "finalStatus", status, "steps", run.steps.size(),
         "durationMs", System.currentTimeMillis() - run.startedAt));
-    return new RunResponse(run.taskId, status, answer, List.copyOf(run.steps), null, null);
+    return new RunResponse(run.taskId, status, answer, List.copyOf(run.steps), null, null, model.modelId(),
+        run.promptTokens, run.completionTokens, run.promptTokens + run.completionTokens, run.modelCalls);
   }
 
   private List<Map<String, Object>> toolCalls(Map<String, Object> message) {

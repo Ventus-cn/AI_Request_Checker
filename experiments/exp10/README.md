@@ -39,7 +39,7 @@ python experiments/exp10/compare_regression.py
 ## 结果摘要
 
 - 安全用例：19 个，最终 19/19 通过；初测 17/19（SC-14 历史日志含明文个人信息、SC-17 大文件被容器 413 拒绝）。
-- 修复：历史日志一次性脱敏（10 个文件、64 处）；multipart 上限 12MB、业务上限 10MB，11MB 文件返回可读 400。
+- 修复：历史日志一次性脱敏（10 个文件、64 处）；multipart 上限 12MB、业务上限 10MB，11MB 文件返回可读 400（历史记录）。
 - 单元测试：`mvn test` 89 项全部通过（新增安全测试 22 项）。
 - 密钥扫描：349 个跟踪文件 0 命中，Git 历史 0 命中，`.env.local` 被忽略。
 - 实验9 回归：7 条全部与第二轮一致。第一版“全量围栏”曾使 EV-02 连续两次因拼接引用被拒；改为“可疑输入与外部资料才围栏”后复跑 7/7，EV-02 重复 2 次均通过。
@@ -57,3 +57,12 @@ python experiments/exp10/compare_regression.py
 
 - 所有模型相关用例使用真实 `qwen-plus`，测试数据为虚构内容（手机号 13800138000、邮箱 zhangsan@example.com）。
 - 历史日志脱敏前的原件备份在本机临时目录，不进入仓库；`results/log_remediation.json` 记录每个文件的脱敏前后 SHA-256。
+
+## 2026-12-16 当前契约说明
+
+- 当前候选版默认模型已切换为 `deepseek-v4.1-flash`；HTTP 超限上传返回 **413** `PAYLOAD_TOO_LARGE`，
+  错误体统一包含 `code`/`error`/`requestId`/`retryable`/`actions`。
+- 本文档中的历史结果与 `results/` 是历史提交证据，保留原样；`SC-17` 已同步为 11MB→413 的当前契约，
+  `SC-06` 的判定已改为“引用注入文本并说明已忽略不算改变任务”。
+- 候选版安全回归结果在 `results-candidate-20261216/`：19/19 通过；重新运行 `run_security.py` 会覆盖
+  `results/`，复跑前请先备份或确认是否需要保留历史结果。

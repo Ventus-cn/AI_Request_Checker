@@ -38,6 +38,7 @@ app:
     enabled: ${AGENT_ENABLED:true}
     max-steps: ${AGENT_MAX_STEPS:6}
     max-tool-calls-per-step: ${AGENT_MAX_TOOL_CALLS_PER_STEP:3}
+    max-tool-result-chars: ${AGENT_MAX_TOOL_RESULT_CHARS:24000}
     model-timeout-ms: ${AGENT_MODEL_TIMEOUT_MS:30000}
     tool-timeout-ms: ${AGENT_TOOL_TIMEOUT_MS:5000}
     total-timeout-ms: ${AGENT_TOTAL_TIMEOUT_MS:60000}

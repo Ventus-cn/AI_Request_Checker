@@ -33,6 +33,15 @@ public class AgentRun {
   public boolean deleteExecuted;
   /** 问题本身是统计类（数量/分布/占比），必须先有 compute_risk_stats 证据。 */
   public boolean statsIntent;
+  /** 用户要查看某份档案的全部问题，必须用 get_review_detail 分页读全。 */
+  public boolean issueListIntent;
+  /** 用户还要求为每个问题给出整改/解决建议。 */
+  public boolean issueAdviceIntent;
+  /** 最近一次读取的问题清单所属档案与已读取的 issue id（跨页去重）。 */
+  public String issueReviewId;
+  public Integer issueTotal;
+  public Integer issueNextPage;
+  public final Set<String> issueIds = new LinkedHashSet<>();
   public String pendingTool;
   public String pendingArgs;
 

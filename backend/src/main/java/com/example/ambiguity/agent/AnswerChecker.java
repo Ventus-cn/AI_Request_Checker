@@ -25,6 +25,8 @@ public class AnswerChecker {
 
   private static final Pattern CITED_KB = Pattern.compile("(?i)KB[-_]?(\\d+)");
   private static final Pattern DELETE_CLAIM = Pattern.compile("已删除|删除成功|已成功删除|已完成删除|删除完成");
+  private static final Pattern ISSUE_SUGGESTION =
+      Pattern.compile("建议\\s*[：:]|解决(?:方法|方案|建议)|整改(?:方案|建议)|修改建议|修复建议|处理建议");
   private static final String[][] STAT_FIELDS = {
       {"total", "总数", "(?:总数|共计|合计|共有|总共有|一共(?:有)?|档案总数|总共)"},
       {"high", "高风险", "高风险"},
@@ -60,6 +62,38 @@ public class AnswerChecker {
       }
     }
 
+    if (run.issueListIntent) {
+      if (run.issueTotal == null) {
+        return fail("用户要求完整问题清单，但还没有读取分页问题明细",
+            "用户要求完整问题清单。请调用 get_review_detail（用 number 或 id 指定档案）读取第 1 页问题，"
+                + "并继续按 nextPage 取完所有页后再回答。");
+      }
+      if (run.issueIds.size() < run.issueTotal) {
+        String next = run.issueNextPage == null ? "（从 page=1 开始重新逐页读取）"
+            : "（page=" + run.issueNextPage + "）";
+        return fail("完整问题清单尚未读全：已读 " + run.issueIds.size() + " / " + run.issueTotal + " 条",
+            "目前只读取了 " + run.issueIds.size() + " / " + run.issueTotal
+                + " 条问题。请继续调用 get_review_detail 读取剩余页" + next + "，直到 hasMore=false。");
+      }
+      List<String> missingIds = run.issueIds.stream().filter(id -> !text.contains(id)).toList();
+      if (!missingIds.isEmpty()) {
+        return fail("回答没有逐条列出全部问题，缺少：" + String.join("、", missingIds),
+            "回答漏掉了以下问题编号：" + String.join("、", missingIds)
+                + "。请逐条列出全部 issue.id 及问题要点，不得用“其余类似”省略。每条可以简短，但必须覆盖全部 "
+                + run.issueTotal + " 条。");
+      }
+      if (run.issueAdviceIntent) {
+        List<String> noAdvice = run.issueIds.stream()
+            .filter(id -> !hasSuggestion(text, id, run.issueIds))
+            .toList();
+        if (!noAdvice.isEmpty()) {
+          return fail("以下问题没有给出解决方法建议：" + String.join("、", noAdvice),
+              "以下问题缺少对应的解决方法建议：" + String.join("、", noAdvice)
+                  + "。请为每一条都用“建议：”写一条具体可执行的建议（补规则、阈值、角色权限、异常处理或验收口径）。");
+        }
+      }
+    }
+
     Set<String> cited = new LinkedHashSet<>();
     Matcher matcher = CITED_KB.matcher(text);
     while (matcher.find()) cited.add("KB-" + matcher.group(1));
@@ -91,5 +125,21 @@ public class AnswerChecker {
 
   private static Result fail(String reason, String repairMessage) {
     return new Result(false, reason, repairMessage);
+  }
+
+  /** 找到该 issue.id 的某一次出现，其后到下一个 issue.id 之前的文字包含明确的“建议/解决方案”。 */
+  private static boolean hasSuggestion(String text, String id, Set<String> allIds) {
+    int from = text.indexOf(id);
+    while (from >= 0) {
+      int end = text.length();
+      for (String other : allIds) {
+        if (other.equals(id)) continue;
+        int position = text.indexOf(other, from + id.length());
+        if (position >= 0 && position < end) end = position;
+      }
+      if (ISSUE_SUGGESTION.matcher(text.substring(from, end)).find()) return true;
+      from = text.indexOf(id, from + id.length());
+    }
+    return false;
   }
 }

@@ -308,11 +308,99 @@ class AgentHarnessTest {
     assertTrue(response.answer().contains("仍保留"));
   }
 
+  @Test
+  void readsAllIssuePagesBeforeAnsweringCompleteList() {
+    seedWithIssues(3);
+    model.then(messages -> StubAgentModelClient.toolCall("call_1", "get_review_detail",
+        "{\"number\":1,\"pageSize\":2}"));
+    model.then(messages -> StubAgentModelClient.text(
+        "ISSUE-001 缺少阈值。\n建议：补充 5 分钟阈值。\nISSUE-002 权限不清。\n建议：明确只读角色与可编辑角色。"));
+    model.then(messages -> {
+      assertTrue(messages.stream().anyMatch(row -> "system".equals(row.get("role"))
+          && String.valueOf(row.get("content")).contains("只读取了 2 / 3")));
+      return StubAgentModelClient.toolCall("call_2", "get_review_detail",
+          "{\"number\":1,\"page\":2,\"pageSize\":2}");
+    });
+    model.then(messages -> StubAgentModelClient.text(
+        "共 3 个问题。\nISSUE-001 缺少阈值。\n建议：补充 5 分钟阈值。\n"
+            + "ISSUE-002 权限不清。\n建议：明确只读角色与可编辑角色。\n"
+            + "ISSUE-003 异常缺失。\n建议：补充失败提示与重试规则。"));
+
+    RunResponse response = harness.start("列出第 1 份档案的所有问题，并给每个问题解决建议");
+
+    assertEquals("SUCCESS", response.status());
+    assertEquals(2, response.steps().size());
+    assertTrue(response.answer().contains("ISSUE-001"));
+    assertTrue(response.answer().contains("ISSUE-003"));
+  }
+
+  @Test
+  void keepsFullIssuePageInModelContextBeyondOldTruncationLimit() {
+    seedWithIssues(13);
+    model.then(messages -> StubAgentModelClient.toolCall("call_1", "get_review_detail",
+        "{\"number\":1}"));
+    model.then(messages -> {
+      String raw = StubAgentModelClient.lastToolResult(messages, "get_review_detail");
+      Map<String, Object> page = parse(raw);
+      assertEquals(13, page.get("issueCount"));
+      assertEquals(13, ((List<?>) page.get("issues")).size());
+      assertEquals("ISSUE-013",
+          ((Map<?, ?>) ((List<?>) page.get("issues")).get(12)).get("id"));
+      assertTrue(raw.length() > 2000);
+      assertTrue(raw.contains("missingConditions"));
+      assertTrue(raw.contains("acceptanceCriteria"));
+
+      StringBuilder answer = new StringBuilder("共 13 个问题。\n");
+      for (Object value : (List<?>) page.get("issues")) {
+        Map<?, ?> issue = (Map<?, ?>) value;
+        answer.append(issue.get("id")).append(" ")
+            .append(issue.get("explanation")).append("\n")
+            .append("建议：补充明确规则、阈值和验收口径。\n");
+      }
+      return StubAgentModelClient.text(answer.toString());
+    });
+
+    RunResponse response = harness.start("请列出第 1 份档案的全部问题，然后给每个问题解决方案");
+
+    assertEquals("SUCCESS", response.status());
+    assertEquals(1, response.steps().size());
+    assertTrue(response.answer().contains("ISSUE-013"));
+  }
+
   private Review seed(String riskLevel) {
     String report = "{\"summary\":\"测试档案\",\"riskLevel\":\"" + riskLevel
         + "\",\"counts\":{\"high\":1,\"medium\":0,\"low\":0},"
         + "\"issues\":[{\"id\":\"PER-001\",\"type\":\"permission\",\"severity\":\"high\"}]}";
     return repository.save(new Review("用户登录后提交预约，管理员只能查看本部门数据。", "全面审查", report));
+  }
+
+  private Review seedWithIssues(int count) {
+    List<Map<String, Object>> issues = new ArrayList<>();
+    for (int i = 1; i <= count; i++) {
+      Map<String, Object> issue = new LinkedHashMap<>();
+      issue.put("id", "ISSUE-" + String.format("%03d", i));
+      issue.put("type", "ambiguous_term");
+      issue.put("severity", "high");
+      issue.put("quote", "系统应当自动判断紧急程度，并合理分配给合适的维修人员。");
+      issue.put("location", "核心需求");
+      issue.put("explanation", "“自动判断紧急程度”和“合理分配”缺少明确的判断规则、分配算法和可验证的输出标准，无法测试和验收。");
+      issue.put("missingConditions", List.of("紧急程度的判断依据", "分配规则", "分配结果的预期形式与时间上限"));
+      issue.put("questions", List.of("紧急程度的分级标准是什么？", "分配时考虑哪些因素？", "是否要求在特定时间内完成？"));
+      issue.put("acceptanceCriteria", List.of("系统能根据预设规则输出紧急程度等级。", "系统分配维修人员后输出人员和分配时间。"));
+      issue.put("relatedRoles", List.of("产品经理", "开发", "测试", "后勤人员"));
+      issue.put("reworkRisk", "高：规则不明确可能导致开发返工和测试无法验证。");
+      issues.add(issue);
+    }
+    Map<String, Object> report = new LinkedHashMap<>();
+    report.put("summary", "测试档案：存在需要明确的规则、阈值和验收口径。");
+    report.put("riskLevel", "high");
+    report.put("counts", Map.of("high", count, "medium", 0, "low", 0));
+    report.put("issues", issues);
+    try {
+      return repository.save(new Review("校园报修平台需求原文", "全面审查", mapper.writeValueAsString(report)));
+    } catch (Exception e) {
+      throw new IllegalStateException(e);
+    }
   }
 
   private Map<String, Object> parse(String json) {

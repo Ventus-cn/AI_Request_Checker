@@ -284,7 +284,7 @@ async function decideAgent(turn:AgentTurn){
     if(r.status==='NEED_CONFIRM')await decideAgent(turn)
   }catch(e:any){error.value=errorText(e)}
 }
-const acText=ref(''); const acRun=ref<AcceptanceRun|null>(null); const acLoading=ref(false); const acVersion=ref('revised'); const acScroll=ref<HTMLElement|null>(null)
+const acText=ref(''); const acRun=ref<AcceptanceRun|null>(null); const acLoading=ref(false); const acScroll=ref<HTMLElement|null>(null)
 const acSamples=[
   {label:'正常需求',text:'用户可以上传 DOCX 或 PDF 格式的需求文档，单个文件不超过 10MB。上传后系统解析正文和内嵌图片，解析时间不超过 60 秒。文件超过 10MB 或格式不支持时，页面提示具体原因并拒绝上传。扫描版 PDF 需要调用视觉模型识别，识别失败的页面应在结果中标注未识别范围。'},
   {label:'信息不足',text:'用户可以上传文件然后得到结果。'},
@@ -308,7 +308,7 @@ async function generateAcceptance(){
   if(acText.value.length>100000){error.value='需求文本不能超过 100000 个字符';return}
   acLoading.value=true;error.value=''
   try{
-    const result=await request('/acceptance/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:acText.value,promptVersion:acVersion.value,mode:acVersion.value==='rule'?'rule':'model'})}) as AcceptanceRun
+    const result=await request('/acceptance/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:acText.value,promptVersion:'revised',mode:'model'})}) as AcceptanceRun
     acRun.value=result
     if(result.status==='SUCCESS'&&result.report)acText.value=''
     await scrollAcToTop()
@@ -542,16 +542,84 @@ onUnmounted(()=>{if(acTickTimer!==null)window.clearInterval(acTickTimer);acStopP
             <button class="hero-secondary" @click="guideOpen=true"><BookOpen :size="15"/>快速上手</button>
           </div>
         </div>
-        <aside class="hero-guide" aria-label="功能一览">
-          <div class="hero-guide-head"><span class="section-kicker">功能一览</span><span>3 项能力</span></div>
-          <ul class="hero-functions">
-            <li><span class="function-index">01</span><div><h4>找出含糊与遗漏</h4><p>定位模糊表达、边界缺口、权限与可测试性问题。</p></div></li>
-            <li><span class="function-index">02</span><div><h4>每条结论都有原文依据</h4><p>原文引用、缺失条件和待确认问题放在一起。</p></div></li>
-            <li><span class="function-index">03</span><div><h4>继续生成验收标准</h4><p>产出验收标准与测试样例，并保留追问版本。</p></div></li>
-          </ul>
-          <button class="hero-guide-btn" @click="guideOpen=true">查看使用说明 <ArrowRight :size="15"/></button>
+        <aside class="hero-mark" aria-label="审查台应用标志">
+          <div class="hero-mark-stage" aria-hidden="true">
+            <span class="hero-mark-orbit"></span>
+            <span class="hero-mark-orbit is-outer"></span>
+            <svg class="hero-mark-spark is-left" viewBox="0 0 24 24"><path d="M12 1.5c.8 6.2 4.3 9.7 10.5 10.5C16.3 12.8 12.8 16.3 12 22.5 11.2 16.3 7.7 12.8 1.5 12 7.7 11.2 11.2 7.7 12 1.5Z"/></svg>
+            <svg class="hero-mark-spark is-right" viewBox="0 0 24 24"><path d="M12 1.5c.8 6.2 4.3 9.7 10.5 10.5C16.3 12.8 12.8 16.3 12 22.5 11.2 16.3 7.7 12.8 1.5 12 7.7 11.2 11.2 7.7 12 1.5Z"/></svg>
+            <svg class="hero-app-icon" viewBox="0 0 240 240">
+              <defs>
+                <linearGradient id="hero-app-bg" x1="34" y1="18" x2="212" y2="236" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#c76a49"/>
+                  <stop offset=".46" stop-color="#ab4930"/>
+                  <stop offset="1" stop-color="#7e2a16"/>
+                </linearGradient>
+                <radialGradient id="hero-app-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(69 43) rotate(52) scale(176)">
+                  <stop stop-color="#ffd6ac" stop-opacity=".42"/>
+                  <stop offset="1" stop-color="#ffd6ac" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="hero-app-paper" x1="70" y1="54" x2="151" y2="200" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#fffaf0"/>
+                  <stop offset="1" stop-color="#f5dfc8"/>
+                </linearGradient>
+                <linearGradient id="hero-app-seal" x1="132" y1="126" x2="207" y2="205" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#8d321d"/>
+                  <stop offset="1" stop-color="#692213"/>
+                </linearGradient>
+              </defs>
+              <rect width="240" height="240" rx="57" fill="url(#hero-app-bg)"/>
+              <rect width="240" height="240" rx="57" fill="url(#hero-app-glow)"/>
+              <rect x="11" y="11" width="218" height="218" rx="47" fill="none" stroke="#fff8ec" stroke-opacity=".16" stroke-width="2"/>
+              <path d="M72 51h61l38 38v92c0 10-8 18-18 18H72c-10 0-18-8-18-18V69c0-10 8-18 18-18Z" fill="url(#hero-app-paper)"/>
+              <path d="M133 51v21c0 9 7 16 16 16h22Z" fill="#e7c5ac"/>
+              <rect x="81" y="96" width="62" height="8" rx="4" fill="#a3422a"/>
+              <rect x="81" y="116" width="50" height="8" rx="4" fill="#a3422a" fill-opacity=".72"/>
+              <rect x="81" y="136" width="34" height="8" rx="4" fill="#a3422a" fill-opacity=".5"/>
+              <circle cx="165" cy="163" r="38" fill="url(#hero-app-seal)"/>
+              <circle cx="165" cy="163" r="31.5" fill="none" stroke="#fff8ec" stroke-width="2" stroke-opacity=".45"/>
+              <path d="m148 163 12 12 23-25" fill="none" stroke="#fff8ec" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="hero-mark-lockup">
+            <strong>审查台</strong>
+            <span>需求质量工作台</span>
+          </div>
         </aside>
       </div>
+      <section class="home-workflow" aria-label="使用流程">
+        <div class="home-section-head">
+          <div>
+            <span class="section-kicker">使用流程</span>
+            <h3>三步，把需求变清楚</h3>
+          </div>
+          <span>从输入到验收，一条线走完</span>
+        </div>
+        <div class="home-flow">
+          <article>
+            <span class="flow-number">01</span>
+            <h4>放入需求</h4>
+            <p>粘贴原文或上传 DOCX / PDF，表格、图片与扫描页一并识别。</p>
+          </article>
+          <article>
+            <span class="flow-number">02</span>
+            <h4>读审查报告</h4>
+            <p>按风险查看问题，每条都附原文引用与待确认问题。</p>
+          </article>
+          <article>
+            <span class="flow-number">03</span>
+            <h4>生成验收标准</h4>
+            <p>生成验收标准与测试样例，可编辑后存档。</p>
+          </article>
+        </div>
+        <div class="home-support" aria-label="输入支持">
+          <b>输入支持</b>
+          <span>DOCX / PDF</span>
+          <span>单文件最大 50 MB</span>
+          <span>文本最多 10 万字</span>
+          <span>图片与表格识别</span>
+        </div>
+      </section>
     </section>
     <section v-if="page==='review'" class="content review-page">
       <div class="page-intro"><div><h2>输入要审查的需求</h2><p>上传 Word / PDF 或粘贴原文，系统会结合正文与图片信息审查。</p></div></div>
@@ -591,10 +659,10 @@ onUnmounted(()=>{if(acTickTimer!==null)window.clearInterval(acTickTimer);acStopP
       <div v-if="!agentTurns.length" class="chat-empty">
         <div class="eyebrow">档案分析</div>
         <h2>档案分析助手</h2>
-        <p>问风险分布、问某份档案的问题，或查知识库里的规则。</p>
+        <p>问风险分布、查看某份档案的全部问题与整改建议，或查知识库里的规则。</p>
       </div>
       <div v-else class="chat-head">
-        <div><h2>档案分析助手</h2><span>可直接用编号提问，例如「第 2 份档案讲了什么？」</span></div>
+        <div><h2>档案分析助手</h2><span>可直接用编号提问，例如「列出第 2 份档案的全部问题并给建议」</span></div>
         <button class="outline-btn" :disabled="agentLoading" @click="resetAgentChat"><RotateCcw :size="14"/>新对话</button>
       </div>
       <div v-if="agentTurns.length" ref="agentScroll" class="chat-scroll" role="log" aria-live="polite">
@@ -618,16 +686,17 @@ onUnmounted(()=>{if(acTickTimer!==null)window.clearInterval(acTickTimer);acStopP
       </div>
       <div class="chat-composer">
         <div class="chat-input-box">
-          <el-input v-model="agentQuestion" type="textarea" :rows="agentTurns.length ? 2 : 3" resize="none" maxlength="500" show-word-limit :disabled="agentLoading" placeholder="问点什么… 例如：现在有多少份档案，风险分布如何？" @keydown.enter.exact="onAgentEnter"></el-input>
+          <el-input v-model="agentQuestion" type="textarea" :rows="agentTurns.length ? 2 : 3" resize="none" maxlength="500" show-word-limit :disabled="agentLoading" placeholder="问点什么… 例如：列出第 2 份档案的全部问题与整改建议" @keydown.enter.exact="onAgentEnter"></el-input>
           <button class="chat-send" :disabled="agentLoading || !agentQuestion.trim()" @click="askAgent" :aria-label="agentLoading ? '正在分析' : '发送问题'"><Send :size="15"/><span>{{ agentLoading ? '分析中…' : '发送' }}</span></button>
         </div>
         <div v-if="!agentTurns.length" class="agent-examples">
           <span>试试：</span>
           <button @click="agentQuestion='现在有多少份档案，风险分布如何？'">风险分布</button>
           <button @click="agentQuestion='最近一条档案讲了什么，最严重的问题是什么？'">最近一条档案</button>
+          <button @click="agentQuestion='列出最近一份档案的全部问题，并给每个问题一条解决建议'">全部问题与建议</button>
           <button @click="agentQuestion='知识库里文件上传有什么限制？'">知识库</button>
         </div>
-        <p v-if="!agentTurns.length" class="chat-hint">也可以直接用编号提问，例如「第 2 份档案讲了什么？」</p>
+        <p v-if="!agentTurns.length" class="chat-hint">也可以直接用编号提问，例如「列出第 2 份档案的全部问题并给建议」</p>
       </div>
     </section>
     <section v-else-if="page==='acceptance'" class="content chat-page acceptance-page" :class="{ 'is-empty': !acRun && !acSelectedReviewId }">
@@ -783,8 +852,7 @@ onUnmounted(()=>{if(acTickTimer!==null)window.clearInterval(acTickTimer);acStopP
           <button class="chat-send acceptance-send" :disabled="acLoading || !acText.trim()" @click="generateAcceptance"><Play :size="15"/><span>{{ acLoading ? '生成中…' : '生成验收标准' }}</span></button>
         </div>
         <div class="acceptance-options">
-          <label for="ac-scheme">生成方案</label>
-          <el-select id="ac-scheme" v-model="acVersion" :disabled="acLoading"><el-option label="修订版（v2）" value="revised"/><el-option label="初版（v1）" value="original"/><el-option label="无 AI 基线" value="rule"/></el-select>
+          <span class="acceptance-method"><ScanSearch :size="13"/>自动核对原文约束，必要时修复</span>
           <span class="composer-limit">单次最多 100000 字</span>
           <button v-if="!acRun" class="ghost" :disabled="acLoading" @click="resetAcceptance"><RotateCcw :size="14"/>清空</button>
         </div>

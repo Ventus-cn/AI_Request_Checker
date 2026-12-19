@@ -40,9 +40,17 @@ public class AgentHarness {
       6. 档案列表最新在前；档案编号按创建时间从早到晚，1 号是最早一份、最新一份是最大编号；工具返回的 number 就是当前编号。
          用户说“第 2 份档案”“2 号档案”时，直接用 number 调用 get_review_detail 或 delete_review，
          不要向用户索要 UUID。删除后编号会重排，回答时引用当前编号。
-      7. 工具返回错误（ARG_INVALID、NOT_FOUND、TIMEOUT 等）时，按错误信息调整参数或换用其他工具；
+      7. 需要读取某份档案的审查报告、全部问题、风险明细或整改建议时，调用 get_review_detail。
+         它按 page 分页返回完整问题字段。若 hasMore=true，必须继续调用 get_review_detail 并传 page=nextPage，
+         直到 hasMore=false；不要只读第一页，也不要在没有读全时声称无法获取其余问题或把部分问题说成全部。
+      8. 用户要求“列出所有问题”或“给每个问题的解决方法/整改建议”时，回答必须：
+         先给档案概览（风险等级、问题数），再逐条列出全部 issue.id，每条说明问题要点，并用“建议：”引出一条具体可执行的解决方法。
+         建议应结合该问题的缺失条件、待确认问题、验收标准和返工风险，写清要补充的规则、阈值、角色权限或验收口径。
+         不得省略、合并或写“其余类似”；逐条清单不受 300 字限制，可适当精简表达但必须覆盖全部问题。
+      9. 工具返回错误（ARG_INVALID、NOT_FOUND、TIMEOUT 等）时，按错误信息调整参数或换用其他工具；
          无法完成时明确说明原因，不要假装完成。
-      8. 用中文回答，先给结论再给依据，控制在 300 字以内。
+      10. 用中文纯文本回答，不要使用 ** 等 Markdown 标记，先给结论再给依据；普通问答控制在 300 字以内，
+          逐条问题清单按第 8 条完整输出。
       """;
 
   private final ToolRegistry registry;
@@ -72,10 +80,22 @@ public class AgentHarness {
   private int modelTimeoutMs = 30000;
   @Value("${app.agent.post-confirm-budget-ms:60000}")
   private long postConfirmBudgetMs = 60000;
+  @Value("${app.agent.max-tool-result-chars:24000}")
+  private int maxToolResultChars = 24000;
 
   /** 统计类问题：数量、分布、占比、最多/最少。这类问题必须先有工具证据。 */
   private static final Pattern STATS_INTENT =
       Pattern.compile("多少|几个|几条|几份|几条|数量|统计|分布|占比|比例|总共有|一共|最多|最少");
+  /** 用户要求完整问题清单/逐条汇总，必须读完所有分页并覆盖全部 issue.id。 */
+  private static final Pattern ISSUE_LIST_INTENT = Pattern.compile(
+      "(?:所有|全部|完整)[^。？！?!\\n]{0,4}(?:问题|发现)"
+          + "|每个[^。？！?!\\n]{0,2}(?:问题|发现)"
+          + "|逐一|逐条|逐项|问题清单|问题列表"
+          + "|(?:有哪些|有什么|哪几|哪些)[^。？！?!\\n]{0,4}(?:问题|发现)"
+          + "|(?:列出|列举|汇总|整理)[^。？！?!\\n]{0,12}(?:问题|发现)"
+          + "|(?:问题|发现)[^。？！?!\\n]{0,8}(?:清单|列表|汇总|都列出|都列出来|全列|列出来)");
+  private static final Pattern ISSUE_ADVICE_INTENT =
+      Pattern.compile("建议|方案|解决|整改|修复|改进|怎么改|如何改");
 
   public AgentHarness(ToolRegistry registry, AgentModelClient model, AgentRunLogger logger,
                       AnswerChecker checker, AgentRunStore store, SecurityAuditLogger audit) {
@@ -91,6 +111,8 @@ public class AgentHarness {
     String taskId = logger.newTaskId();
     AgentRun run = new AgentRun(taskId, question, System.currentTimeMillis() + totalTimeoutMs);
     run.statsIntent = STATS_INTENT.matcher(question == null ? "" : question).find();
+    run.issueListIntent = ISSUE_LIST_INTENT.matcher(question == null ? "" : question).find();
+    run.issueAdviceIntent = ISSUE_ADVICE_INTENT.matcher(question == null ? "" : question).find();
     run.addMessage("system", SYSTEM_PROMPT);
     run.addMessage("user", question);
     logger.write(taskId, 0, "context", "ok",
@@ -279,6 +301,8 @@ public class AgentHarness {
   private void applyState(AgentRun run, String name, Map<String, Object> output) {
     if ("compute_risk_stats".equals(name)) {
       run.lastStats = output;
+    } else if ("get_review_detail".equals(name)) {
+      absorbIssuePage(run, output);
     } else if ("search_knowledge".equals(name)) {
       Object count = output.get("resultCount");
       run.lastKnowledgeCount = count instanceof Number number ? number.intValue() : 0;
@@ -294,6 +318,30 @@ public class AgentHarness {
     }
   }
 
+  /** 记录已读取的问题页；同一档案跨页去重并保留 nextPage，供回答校验判断是否读全。 */
+  private void absorbIssuePage(AgentRun run, Map<String, Object> output) {
+    Object reviewId = output.get("id");
+    if (reviewId != null) {
+      String id = String.valueOf(reviewId);
+      if (!id.equals(run.issueReviewId)) {
+        run.issueReviewId = id;
+        run.issueIds.clear();
+        run.issueTotal = null;
+        run.issueNextPage = null;
+      }
+    }
+    if (output.get("issueCount") instanceof Number n) run.issueTotal = n.intValue();
+    if (output.get("issues") instanceof List<?> rows) {
+      for (Object row : rows) {
+        if (row instanceof Map<?, ?> issue && issue.get("id") != null) {
+          run.issueIds.add(String.valueOf(issue.get("id")));
+        }
+      }
+    }
+    Object next = output.get("nextPage");
+    run.issueNextPage = next instanceof Number n ? n.intValue() : null;
+  }
+
   private void failTool(AgentRun run, String callId, String name, String errorType, String message) {
     String content = errorType + "：" + message;
     appendTool(run, callId, name, content);
@@ -307,7 +355,8 @@ public class AgentHarness {
     message.put("role", "tool");
     message.put("tool_call_id", callId);
     message.put("name", name);
-    message.put("content", content.length() > 2000 ? content.substring(0, 2000) + "…" : content);
+    int limit = Math.max(2000, maxToolResultChars);
+    message.put("content", content.length() > limit ? content.substring(0, limit) + "…[结果过长，已截断]" : content);
     run.messages.add(message);
   }
 

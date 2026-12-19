@@ -2059,68 +2059,7 @@ p, blockquote, li { text-wrap: pretty; }
 }
 
 
-/* ---------- 15. Goal-2 additions: 快速上手 / 功能一览 ---------- */
-
-.hero-guide {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  padding: 22px 24px 22px;
-  box-shadow: var(--shadow);
-}
-.hero-guide-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line-soft);
-}
-.hero-guide-head > span:last-child { font-size: 12px; color: var(--faint); }
-.hero-functions { list-style: none; margin: 0; padding: 0; }
-.hero-functions li {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-.hero-functions li:last-child { border-bottom: 0; }
-.function-index {
-  flex: none;
-  min-width: 28px;
-  font-family: var(--font-serif);
-  font-size: 20px;
-  line-height: 1.4;
-  color: var(--accent);
-}
-.hero-functions h4 {
-  margin: 0 0 3px;
-  font-family: var(--font-serif);
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--ink);
-}
-.hero-functions p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
-.hero-guide-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
-  padding: 10px 13px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--ink);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-}
-.hero-guide-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-2); }
+/* ---------- 15. Goal-2 additions: 快速上手 ---------- */
 
 .guide-dialog.el-dialog {
   --el-dialog-bg-color: var(--surface);
@@ -2310,9 +2249,8 @@ p, blockquote, li { text-wrap: pretty; }
   font-size: 12px;
   color: var(--muted);
 }
-.acceptance-options label { font-size: 12px; color: var(--muted); }
-.acceptance-options .el-select { width: 142px; }
-.acceptance-options .el-select__wrapper { min-height: 32px !important; padding: 3px 10px !important; font-size: 12.5px !important; }
+.acceptance-method { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+.acceptance-method svg { color: var(--accent); }
 .composer-limit { font-size: 12px; color: var(--faint); }
 .acceptance-options .ghost { padding: 4px 6px; font-size: 12px; }
 .acceptance-entry { margin-left: auto; }
@@ -2366,11 +2304,7 @@ p, blockquote, li { text-wrap: pretty; }
 .source-workspace > .card-head > div > h3 { margin-top: 0; }
 .protocol-card h3 { padding-right: 0; margin-top: 0; }
 
-@media (max-width: 1024px) {
-  .hero-guide { max-width: 560px; }
-}
 @media (max-width: 720px) {
-  .hero-guide { max-width: 100%; padding: 18px 18px 16px; }
   .chat-page { height: calc(100dvh - 56px - 58px); min-height: 420px; padding: 16px 16px 12px; }
   .chat-empty { margin-bottom: 18px; }
   .chat-empty h2 { font-size: 30px; }
@@ -2383,7 +2317,6 @@ p, blockquote, li { text-wrap: pretty; }
   .chat-input-box .el-textarea__inner { font-size: 14px !important; }
   .chat-send { padding: 0 12px; }
   .acceptance-send { padding: 0 12px; }
-  .acceptance-options .el-select { width: 126px; }
   .acceptance-entry { margin-left: 0; }
   .archive-main { min-width: calc(100% - 72px); }
   .archive-counts { margin-left: 62px; }
@@ -2440,3 +2373,137 @@ p, blockquote, li { text-wrap: pretty; }
 .token-cost-line { display: inline-flex; align-items: center; flex-wrap: wrap; margin: 8px 0 0; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--ink-2); font-size: 12px; line-height: 1.6; }
 .agent-token-cost { margin-top: 10px; }
 .doc-token { margin: 4px 0 0 !important; color: var(--ink-2) !important; font-size: 12px !important; line-height: 1.7 !important; }
+
+/* ---------- 21. Home workflow ---------- */
+.home-workflow .home-flow { margin: 24px 0 26px; }
+.home-workflow .home-flow article { padding-bottom: 18px; }
+.home-workflow .home-section-head { align-items: center; }
+.home-workflow .home-flow p { text-wrap: balance; }
+.home-support { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+.home-support > b { margin-right: 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--accent); }
+.home-support > span { padding: 3px 10px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); line-height: 1.6; }
+
+/* ---------- 22. Home brand icon ---------- */
+.hero-mark {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 394px;
+  padding: 16px 24px 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(ellipse 78% 72% at 50% 37%, var(--accent-soft) 0%, transparent 67%),
+    var(--surface);
+  box-shadow: var(--shadow);
+}
+.hero-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--line-strong) 1px, transparent 1.4px);
+  background-size: 19px 19px;
+  opacity: 0.34;
+  -webkit-mask-image: radial-gradient(ellipse 72% 74% at 50% 41%, transparent 8%, #000 88%);
+  mask-image: radial-gradient(ellipse 72% 74% at 50% 41%, transparent 8%, #000 88%);
+  pointer-events: none;
+}
+.hero-mark-stage {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 308px;
+}
+.hero-mark-orbit {
+  position: absolute;
+  width: min(280px, 62%);
+  aspect-ratio: 1;
+  border: 1px solid var(--accent-line);
+  border-radius: 50%;
+  opacity: 0.58;
+  pointer-events: none;
+}
+.hero-mark-orbit.is-outer {
+  width: min(320px, 76%);
+  border-color: var(--line-strong);
+  border-style: dashed;
+  opacity: 0.46;
+}
+.hero-mark-orbit::before,
+.hero-mark-orbit::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.hero-mark-orbit::before { top: 11%; left: 15%; }
+.hero-mark-orbit::after { right: 13%; bottom: 12%; width: 4px; height: 4px; background: var(--accent-line); }
+.hero-mark-orbit.is-outer::before { display: none; }
+.hero-mark-orbit.is-outer::after { top: 41%; right: auto; bottom: auto; left: -3px; width: 5px; height: 5px; background: var(--accent); }
+.hero-mark-spark {
+  position: absolute;
+  z-index: 1;
+  color: var(--accent);
+  fill: currentColor;
+  pointer-events: none;
+}
+.hero-mark-spark.is-left { top: 15%; left: 15%; width: 20px; height: 20px; opacity: 0.68; transform: rotate(-10deg); }
+.hero-mark-spark.is-right { top: 27%; right: 16%; width: 11px; height: 11px; opacity: 0.5; transform: rotate(14deg); }
+.hero-app-icon {
+  position: relative;
+  z-index: 2;
+  width: clamp(148px, 15vw, 202px);
+  height: auto;
+  transform: rotate(-3deg);
+  filter: drop-shadow(0 26px 24px rgba(73, 32, 15, 0.28)) drop-shadow(0 3px 4px rgba(73, 32, 15, 0.18));
+  transition: transform 0.3s ease;
+}
+@media (hover: hover) {
+  .hero-mark:hover .hero-app-icon { transform: rotate(-1.5deg) translateY(-4px); }
+}
+.hero-mark-lockup {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2px;
+}
+.hero-mark-lockup strong {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.13em;
+  color: var(--ink);
+}
+.hero-mark-lockup span {
+  padding-left: 12px;
+  border-left: 1px solid var(--line-strong);
+  font-size: 12.5px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+@media (max-width: 1024px) {
+  .hero-mark { max-width: 560px; justify-self: center; }
+}
+@media (max-width: 720px) {
+  .hero-mark { max-width: 100%; min-height: 324px; gap: 10px; padding: 8px 16px 20px; }
+  .hero-mark-stage { min-height: 252px; }
+  .hero-mark-lockup { gap: 10px; }
+  .hero-mark-lockup strong { font-size: 21px; }
+  .hero-mark-lockup span { padding-left: 10px; font-size: 11.5px; }
+}
